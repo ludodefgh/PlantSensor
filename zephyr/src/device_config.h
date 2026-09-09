@@ -17,8 +17,10 @@ struct device_config {
 	uint16_t report_interval_s;
 };
 
+/* report_interval_s : 300 s (5 min) par défaut — plante = pas besoin de plus.
+ * Au banc : `config set interval 15` pour du feedback rapide. */
 #define DEVICE_CONFIG_DEFAULT \
-	{ .soil_dry = 3500, .soil_wet = 1260, .report_interval_s = 10 }
+	{ .soil_dry = 3500, .soil_wet = 1260, .report_interval_s = 300 }
 
 /* Charge la config persistee (defauts ci-dessus si jamais ecrite). A
  * appeler avant de lire les valeurs — sans effet si deja chargee. */

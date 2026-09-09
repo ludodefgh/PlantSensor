@@ -18,6 +18,7 @@
 #include <zephyr/sys/reboot.h>
 
 #include <addons/zcl/zb_zcl_temp_measurement_addons.h>
+#include <ram_pwrdn.h>
 #include <zb_nrf_platform.h>
 #include <zboss_api.h>
 #include <zcl/zb_zcl_power_config.h>
@@ -386,7 +387,7 @@ int zigbee_app_run(void)
 	g_cfg = device_config_get();
 
 	dev_ctx.basic_attr.zcl_version = ZB_ZCL_VERSION;
-	dev_ctx.basic_attr.power_source = ZB_ZCL_BASIC_POWER_SOURCE_DC_SOURCE;
+	dev_ctx.basic_attr.power_source = ZB_ZCL_BASIC_POWER_SOURCE_BATTERY;
 	dev_ctx.identify_attr.identify_time = ZB_ZCL_IDENTIFY_IDENTIFY_TIME_DEFAULT_VALUE;
 	dev_ctx.batt_attrs.quantity = 1;
 	dev_ctx.batt_attrs.size = ZB_ZCL_POWER_CONFIG_BATTERY_SIZE_OTHER;
@@ -410,6 +411,17 @@ int zigbee_app_run(void)
 	 * pour la portee, notamment avec l'antenne integree du module sur ce
 	 * petit breakout. */
 	zb_trans_set_tx_power(4);
+
+	/* Sleepy end device : radio 802.15.4 coupee entre les polls (rx_on_when_idle
+	 * = FALSE). Le reporting reste piloté par update_sensors_cb (alarm ZBOSS) :
+	 * mesure -> capteurs OFF -> reveil radio -> report au parent -> radio OFF.
+	 * Seul mode Zigbee viable sur pile ; le router (~10mA continu) ne l'est pas. */
+#if defined(CONFIG_ZIGBEE_ROLE_END_DEVICE)
+	zigbee_configure_sleepy_behavior(true);
+#endif
+	if (IS_ENABLED(CONFIG_RAM_POWER_DOWN_LIBRARY)) {
+		power_down_unused_ram();
+	}
 
 	zigbee_enable();
 

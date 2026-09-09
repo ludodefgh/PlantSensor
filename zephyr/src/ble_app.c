@@ -31,10 +31,16 @@ static const struct bt_data ad[] = {
 	BT_DATA(BT_DATA_SVC_DATA16, bthome_sd, sizeof(bthome_sd)),
 };
 
+/* Beacon : advertising NON connectable, émis seulement en burst après chaque
+ * mesure (voir ble_app_run). ~100-150 ms d'intervalle pendant le burst →
+ * ~12 events en 1,5 s, largement assez pour être capté par HA, puis radio OFF.
+ * (min 100 ms = plancher spec BLE pour du non-connectable.) */
+#define ADV_BURST_MS 1500
+
 static const struct bt_le_adv_param adv_param =
-	BT_LE_ADV_PARAM_INIT(BT_LE_ADV_OPT_USE_IDENTITY |
-			     BT_LE_ADV_OPT_CONN,
-			     160, 160,
+	BT_LE_ADV_PARAM_INIT(BT_LE_ADV_OPT_USE_IDENTITY,
+			     BT_GAP_ADV_FAST_INT_MIN_2,   /* 100 ms */
+			     BT_GAP_ADV_FAST_INT_MAX_2,   /* 150 ms */
 			     NULL);
 
 static void bthome_update(uint8_t bat, float temp, float hum, float lux, uint8_t soil)
@@ -78,17 +84,12 @@ int ble_app_run(void)
 	size_t count = 1;
 
 	bt_id_get(&addr, &count);
-	LOG_INF("BLE ready  MAC: %02X:%02X:%02X:%02X:%02X:%02X",
+	LOG_INF("BLE ready  MAC: %02X:%02X:%02X:%02X:%02X:%02X  (beacon burst, intervalle %us)",
 		addr.a.val[5], addr.a.val[4], addr.a.val[3],
-		addr.a.val[2], addr.a.val[1], addr.a.val[0]);
-
-	err = bt_le_adv_start(&adv_param, ad, ARRAY_SIZE(ad), NULL, 0);
-	if (err) {
-		LOG_ERR("bt_le_adv_start failed: %d", err);
-		return -1;
-	}
+		addr.a.val[2], addr.a.val[1], addr.a.val[0], cfg->report_interval_s);
 
 	while (1) {
+		/* 1. Mesure (le rail capteurs est coupé à la sortie de sensors_sample). */
 		struct myco_sample s;
 		int rc = sensors_sample(&s);
 
@@ -101,18 +102,25 @@ int ble_app_run(void)
 			s.soil_raw[0], s.soil_raw[1], s.soil_raw_avg, soil_pct,
 			s.batt_mv, batt_pct, s.sht_ok, s.bh_ok);
 
+		/* 2. Burst BLE : radio ON → émet ~1 s → radio OFF. Rien entre les mesures. */
 		if (rc == 0) {
 			bthome_update(batt_pct, s.temp_c, s.rh_pct, s.lux, soil_pct);
-			err = bt_le_adv_update_data(ad, ARRAY_SIZE(ad), NULL, 0);
-			if (err && err != -EAGAIN) {
-				LOG_ERR("bt_le_adv_update_data failed: %d", err);
+
+			err = bt_le_adv_start(&adv_param, ad, ARRAY_SIZE(ad), NULL, 0);
+			if (err) {
+				LOG_ERR("bt_le_adv_start: %d", err);
 			} else {
 				sensors_led_blink_ok();
-				LOG_DBG("BTHome advertised");
+				k_sleep(K_MSEC(ADV_BURST_MS));
+				bt_le_adv_stop();
+				LOG_DBG("BTHome burst émis");
 			}
 		}
 
-		k_sleep(K_SECONDS(cfg->report_interval_s));
+		/* 3. Deep sleep — radio et capteurs OFF — jusqu'à la prochaine mesure. */
+		uint32_t period_ms = (uint32_t)cfg->report_interval_s * 1000U;
+
+		k_sleep(K_MSEC(period_ms > ADV_BURST_MS ? period_ms - ADV_BURST_MS : 100));
 	}
 
 	return 0;
