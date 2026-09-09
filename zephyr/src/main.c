@@ -5,11 +5,15 @@
  * changer de protocole nécessite un reboot ("reboot to apply"), pas de
  * bascule à chaud entre les deux radios.
  *
+ * Override : DIP switch pos.4 (P2.03) fermé au boot → mode config forcé,
+ * quel que soit le NVS — pour ouvrir l'app compagnon sans shell RTT.
+ *
  * Init capteurs (rail commuté SENSOR_EN, DVI, sonde RC 2 segments, pont
  * batterie) centralisée dans src/sensors.c, puis dispatch vers
  * ble_app_run() / zigbee_app_run() / ble_config_app_run().
  */
 
+#include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
@@ -21,6 +25,20 @@
 
 LOG_MODULE_REGISTER(myco, LOG_LEVEL_INF);
 
+static const struct gpio_dt_spec dip_cfg =
+	GPIO_DT_SPEC_GET_OR(DT_ALIAS(dip_cfg), gpios, {0});
+
+/* DIP pos.4 fermé au boot ? (ACTIVE_LOW + pull-up : fermé = LOW = logique 1) */
+static bool dip_config_forced(void)
+{
+	if (dip_cfg.port == NULL || !gpio_is_ready_dt(&dip_cfg)) {
+		return false;
+	}
+
+	gpio_pin_configure_dt(&dip_cfg, GPIO_INPUT);
+	return gpio_pin_get_dt(&dip_cfg) == 1;
+}
+
 int main(void)
 {
 	LOG_INF("Myco booting on nRF54L15 (host PCB v1.0.0)...");
@@ -31,10 +49,17 @@ int main(void)
 		LOG_ERR("sensors_init: %d — on continue quand même (radio/logs OK)", rc);
 	}
 
-	enum protocol_mode mode = protocol_mode_get();
+	enum protocol_mode mode;
 
-	LOG_INF("Mode protocole sélectionné : %s (shell RTT : 'protocol show|set|reboot')",
-		protocol_mode_name(mode));
+	if (dip_config_forced()) {
+		mode = PROTOCOL_MODE_BLE_CONFIG;
+		LOG_INF("DIP switch pos.4 ON → mode config forcé (NVS ignoré)");
+	} else {
+		mode = protocol_mode_get();
+		LOG_INF("Mode protocole sélectionné : %s "
+			"(shell RTT : 'protocol show|set|reboot', ou DIP4 ON = config)",
+			protocol_mode_name(mode));
+	}
 
 	switch (mode) {
 	case PROTOCOL_MODE_ZIGBEE:

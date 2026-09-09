@@ -5,6 +5,7 @@
 
 #include <zephyr/drivers/adc.h>
 #include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/i2c.h>
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -16,6 +17,12 @@ LOG_MODULE_REGISTER(myco_sensors, LOG_LEVEL_INF);
 static const struct device *const sht4x  = DEVICE_DT_GET(DT_NODELABEL(sht4x));
 static const struct device *const bh1750 = DEVICE_DT_GET(DT_NODELABEL(bh1750));
 static const struct device *const i2c22  = DEVICE_DT_GET(DT_NODELABEL(i2c22));
+static const struct device *const gpio1  = DEVICE_DT_GET(DT_NODELABEL(gpio1));
+
+/* SDA/SCL = P1.10/P1.11 (cf. pinctrl i2c22 de l'overlay). Forcées basses via
+ * GPIO pendant le power-cycle du rail pour décharger vite SENSOR_3V3. */
+#define SDA_PIN 10
+#define SCL_PIN 11
 
 static const struct gpio_dt_spec sensor_en  = GPIO_DT_SPEC_GET(DT_ALIAS(sensor_en), gpios);
 static const struct gpio_dt_spec bh_dvi     = GPIO_DT_SPEC_GET(DT_ALIAS(bh_dvi), gpios);
@@ -38,6 +45,9 @@ static const struct adc_dt_spec adc_batt = ADC_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr
  * SOIL_CHARGE_US est le point d'échantillonnage sur la charge : À CALER
  * empiriquement une fois la carte alimentée (viser un raw ~milieu d'échelle
  * en sol nominal, monotone avec l'humidité). */
+#define SENSOR_OFF_MS       40   /* power-cycle du rail en début de cycle : POR
+				  * garanti des capteurs (SDA/SCL tirées basses via
+				  * GPIO → R1/R2 vident SENSOR_3V3 en ~ms) */
 #define RAIL_SETTLE_MS      3
 #define DVI_RESET_MARGIN_US 5    /* DVI reste bas ≥1µs après VCC (large ici) */
 #define DVI_RELEASE_US      20   /* laisse le BH1750 sortir de reset */
@@ -190,12 +200,28 @@ int sensors_sample(struct myco_sample *out)
 
 	memset(out, 0, sizeof(*out));
 
-	/* 1. Rail capteurs ON (P1.14 bas → Q3/Q4 conduisent). */
-	gpio_pin_set_dt(&sensor_en, 1);
+	/* 1. Power-cycle propre du rail capteurs → POR garanti à chaque cycle,
+	 * même après un reboot (sys_reboot / reset SWD) qui a coupé une
+	 * transaction I2C et laissé un capteur/le TWIM wedgé.
+	 *   - bus suspendu (pinctrl "sleep" → SDA/SCL relâchées par le TWIM)
+	 *   - SDA/SCL forcées BASSES via GPIO : les pull-ups R1/R2 (4.7k, sur
+	 *     SENSOR_3V3) débitent alors ~1.4mA → le 1.2µF (C7/C8/C9) se vide en
+	 *     quelques ms (sinon, capteurs à ~0µA, le rail ne bougerait pas). */
+	i2c_bus_pm(PM_DEVICE_ACTION_SUSPEND);
+	gpio_pin_set_dt(&bh_dvi, 0);
+	gpio_pin_configure(gpio1, SDA_PIN, GPIO_OUTPUT_LOW);
+	gpio_pin_configure(gpio1, SCL_PIN, GPIO_OUTPUT_LOW);
+	gpio_pin_set_dt(&sensor_en, 0);
+	k_msleep(SENSOR_OFF_MS);
+	gpio_pin_configure(gpio1, SDA_PIN, GPIO_DISCONNECTED);
+	gpio_pin_configure(gpio1, SCL_PIN, GPIO_DISCONNECTED);
+	gpio_pin_set_dt(&sensor_en, 1);   /* P1.14 bas → Q3/Q4 conduisent */
 	k_msleep(RAIL_SETTLE_MS);
 
-	/* 2. Bus I2C réactivé (repinctrl SDA/SCL en mode TWIM). */
+	/* 2. Bus I2C réactivé (repinctrl SDA/SCL en mode TWIM) + recovery
+	 * (SCL 9 clocks + STOP) — filet de sécurité. -ENOSYS toléré. */
 	i2c_bus_pm(PM_DEVICE_ACTION_RESUME);
+	(void)i2c_recover_bus(i2c22);
 
 	/* 3. Séquence reset DVI du BH1750 : bas pendant ≥1µs après VCC, puis haut. */
 	k_busy_wait(DVI_RESET_MARGIN_US);

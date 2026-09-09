@@ -189,6 +189,18 @@
 		};
 	};
 
+	/* DIP switch SW1 — position 4 (P2.03, J2 p14) : fermée au boot → force le
+	 * mode config (app compagnon), quel que soit le mode persisté en NVS.
+	 * Fermé = broche tirée à la masse par le switch = actif. */
+	dip_switch {
+		compatible = "gpio-keys";
+
+		dip_cfg: dip_cfg {
+			gpios = <&gpio2 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "DIP4 config-mode";
+		};
+	};
+
 	myco_leds {
 		compatible = "gpio-leds";
 
@@ -212,6 +224,7 @@
 		sensor-en  = &sensor_en;
 		bh-dvi     = &bh_dvi;
 		soil-drive = &soil_drive;
+		dip-cfg    = &dip_cfg;
 		led-r      = &led_r;
 		led-g      = &led_g;
 		led-b      = &led_b;

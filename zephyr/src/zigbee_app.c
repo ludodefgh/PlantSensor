@@ -219,7 +219,9 @@ static void update_sensors_cb(zb_uint8_t param)
 
 	struct myco_sample s;
 
+	sensors_led_set(false, false, true);   /* bleu — capture en cours */
 	sensors_sample(&s);
+	sensors_led_set(false, false, false);
 
 	float t_f   = s.temp_c;
 	float h_f   = s.rh_pct;
