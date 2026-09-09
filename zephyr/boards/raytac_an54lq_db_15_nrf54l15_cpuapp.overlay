@@ -1,0 +1,219 @@
+#include <zephyr/dt-bindings/gpio/nordic-nrf-gpio.h>
+#include <nrf54l15_cpuapp_partitions.dtsi>
+
+/*
+ * Myco Mini — HOST PCB v1.0.0 (hardware/myco-mini-host-pcb/) DeviceTree overlay
+ *
+ * Le module Raytac AN54LQ-15 est monté sur le breakout NRF54L_breakout, qui
+ * s'enfiche sur J1/J2 du host PCB. Toutes les broches ci-dessous viennent de
+ * la netlist du host PCB (source : `kicad-cli sch export netlist`, pas le
+ * netlist_export.json qui est périmé) recoupée avec PIN_MAPPING.md du breakout.
+ *
+ * J1 host  ↔ J1 breakout        J2 host ↔ J4 breakout        SWD via J5 breakout
+ *
+ *   I2C SDA   : P1.10  (J1 p3)              — SHT40 0x44 + BH1750 0x23
+ *   I2C SCL   : P1.11  (J1 p4)              — idem
+ *   BH1750 DVI: P1.12  (J1 p5)  — GPIO out  — reset async du BH1750 (C10 100nF)
+ *   BAT_SENSE : P1.13 / AIN6 (J1 p6)        — ADC, pont diviseur 2:1 (R11/R12 1M/1M)
+ *   SENSOR_EN : P1.14  (J1 p7)  — GPIO out  — ACTIVE-LOW, gate Q3 (rail capteurs)
+ *                                             + Q4 (haut du pont batterie)
+ *   SOIL_ADC2 : P1.04 / AIN0 (J1 p12)       — ADC, segment 2 de la sonde (R4 220k)
+ *   SOIL_ADC1 : P1.07 / AIN3 (J1 p15)       — ADC, segment 1 de la sonde (R3 220k)
+ *   SOIL_SW   : P1.08  (J1 p16) — GPIO out  — attaque le nœud commun R3/R4
+ *                                             (charge/décharge RC, pas de MOSFET)
+ *   LED rouge : P2.05  (J2 p12) — GPIO out  — ACTIVE-LOW (cathode via R7 220R,
+ *   LED verte : P2.04  (J2 p13) — GPIO out    anodes communes → VOUT_3V3)
+ *   LED bleue : P2.06  (J2 p11) — GPIO out
+ *   NRESET    : (J2 p1)                     — SW2 + R10, rien à faire côté firmware
+ *   DIP 1..4  : P2.00/01/02/03 (J2 p17/16/15/14) — non utilisé pour l'instant
+ *   VOUT_3V3  : J1 p9  — le boost du host alimente VDD_NRF du module ici
+ *   GND       : J1 p1, J1 p8
+ *
+ * Architecture d'alim (≠ breadboard) : le boost XC9145 du host est toujours
+ * actif (CE câblé en dur), VOUT_3V3 = 3.3V dès la pile insérée. Les capteurs
+ * I2C + leurs pull-ups sont sur SENSOR_3V3, un sous-rail commuté par Q3/P1.14.
+ * Le firmware doit piloter SENSOR_EN à chaque cycle et remettre P1.10/P1.11 en
+ * entrée déconnectée rail coupé (issue #19) — géré dans src/sensors.c.
+ *
+ * NB : pas de RF switch (antenne céramique intégrée au module), pas de MOSFET
+ * boost_en (boost non gaté).
+ */
+
+/* ── spi00 : flash externe absente sur le breakout — désactivé (bus + enfant,
+ * cf. commentaire de l'overlay breadboard). ────────────────────────────── */
+&spi00 {
+	status = "disabled";
+};
+
+&mx25r64 {
+	status = "disabled";
+};
+
+/* ── uart20 : son pinctrl réclame TX=P1.04, RTS=P1.06, RX=P1.05, CTS=P1.07,
+ * soit nos deux entrées ADC sonde (P1.04/P1.07). Désactivé, logs via RTT. ── */
+&uart20 {
+	status = "disabled";
+};
+
+/* ── Zigbee : timer dédié requis par l'add-on. ────────────────────────── */
+/ {
+	chosen {
+		ncs,zigbee-timer = &timer20;
+	};
+};
+
+&timer20 {
+	status = "okay";
+};
+
+/* Restaure toute la RRAM/SRAM app-core (une partie est réservée FLPR par
+ * défaut) — même restauration que le template Zigbee R23. */
+&cpuapp_rram {
+	reg = <0x0 DT_SIZE_K(1524)>;
+};
+
+&cpuapp_sram {
+	reg = <0x20000000 DT_SIZE_K(256)>;
+	ranges = <0x0 0x20000000 0x40000>;
+};
+
+/* ── Pinctrl I2C22 (SDA=P1.10, SCL=P1.11) — l'état "sleep" (low-power-enable)
+ * déconnecte les broches quand le driver est suspendu, ce qui réalise la
+ * mise en entrée déconnectée demandée par l'issue #19 quand SENSOR_3V3 est
+ * coupé (src/sensors.c fait pm_device suspend/resume autour des lectures). ── */
+&pinctrl {
+	i2c22_default: i2c22_default {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 1, 10)>,
+				<NRF_PSEL(TWIM_SCL, 1, 11)>;
+		};
+	};
+
+	i2c22_sleep: i2c22_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 1, 10)>,
+				<NRF_PSEL(TWIM_SCL, 1, 11)>;
+			low-power-enable;
+		};
+	};
+};
+
+/* ── I2C capteurs ─────────────────────────────────────────────── */
+&i2c22 {
+	status = "okay";
+	pinctrl-0 = <&i2c22_default>;
+	pinctrl-1 = <&i2c22_sleep>;
+	pinctrl-names = "default", "sleep";
+	clock-frequency = <400000>;
+
+	sht4x: sht4x@44 {
+		compatible = "sensirion,sht4x";
+		reg = <0x44>;
+		repeatability = <2>;  /* 0=low 1=med 2=high(8.2ms) */
+	};
+
+	bh1750: bh1750@23 {
+		compatible = "rohm,bh1750";
+		reg = <0x23>;
+	};
+};
+
+/* ── ADC : 3 canaux — sonde seg1 (AIN3), sonde seg2 (AIN0), batterie (AIN6).
+ * FSR = 3.6V (gain 1/4, réf interne 0.9V). Sonde : oversampling coupé pour un
+ * échantillon net au bout d'un délai RC contrôlé. Batterie : oversampling 8
+ * (signal lent, on veut la moyenne) — pin lit Vbat/2, le firmware ×2. ────── */
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	/* idx 0 — sonde sol segment 1 (P1.07 / AIN3, J1 p15) */
+	channel@1 {
+		reg = <1>;
+		zephyr,gain = "ADC_GAIN_1_4";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,input-positive = <NRF_SAADC_AIN3>;
+		zephyr,resolution = <12>;
+	};
+
+	/* idx 1 — sonde sol segment 2 (P1.04 / AIN0, J1 p12) */
+	channel@2 {
+		reg = <2>;
+		zephyr,gain = "ADC_GAIN_1_4";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,input-positive = <NRF_SAADC_AIN0>;
+		zephyr,resolution = <12>;
+	};
+
+	/* idx 2 — tension batterie via pont 2:1 (P1.13 / AIN6, J1 p6).
+	 * Source ~500 kΩ (R11∥R12) : acquisition-time au max caractérisé
+	 * (40 µs, cf. datasheet nRF54L15 §11.17 / journal §2.6) sinon le condo
+	 * d'échantillonnage interne ne se charge pas → lecture basse + bruitée. */
+	channel@3 {
+		reg = <3>;
+		zephyr,gain = "ADC_GAIN_1_4";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 40)>;
+		zephyr,input-positive = <NRF_SAADC_AIN6>;
+		zephyr,resolution = <12>;
+		zephyr,oversampling = <8>;
+	};
+};
+
+/ {
+	zephyr,user {
+		io-channels = <&adc 1>, <&adc 2>, <&adc 3>;
+	};
+};
+
+/* ── GPIO de contrôle capteurs ─────────────────────────────────── */
+/ {
+	myco_gpios {
+		compatible = "gpio-leds";
+
+		sensor_en: sensor_en {
+			gpios = <&gpio1 14 GPIO_ACTIVE_LOW>;  /* P1.14, J1 p7 — Q3/Q4 */
+			label = "SENSOR_EN";
+		};
+
+		bh_dvi: bh_dvi {
+			gpios = <&gpio1 12 GPIO_ACTIVE_HIGH>; /* P1.12, J1 p5 — BH1750 DVI/reset */
+			label = "BH1750 DVI";
+		};
+
+		soil_drive: soil_drive {
+			/* high-drive : nœud RC 220k, on veut un front franc */
+			gpios = <&gpio1 8 (GPIO_ACTIVE_HIGH | NRF_GPIO_DRIVE_H0H1)>; /* P1.08, J1 p16 */
+			label = "SOIL_SW";
+		};
+	};
+
+	myco_leds {
+		compatible = "gpio-leds";
+
+		led_r: led_r {
+			gpios = <&gpio2 5 GPIO_ACTIVE_LOW>;  /* P2.05, J2 p12 */
+			label = "LED red";
+		};
+
+		led_g: led_g {
+			gpios = <&gpio2 4 GPIO_ACTIVE_LOW>;  /* P2.04, J2 p13 */
+			label = "LED green";
+		};
+
+		led_b: led_b {
+			gpios = <&gpio2 6 GPIO_ACTIVE_LOW>;  /* P2.06, J2 p11 */
+			label = "LED blue";
+		};
+	};
+
+	aliases {
+		sensor-en  = &sensor_en;
+		bh-dvi     = &bh_dvi;
+		soil-drive = &soil_drive;
+		led-r      = &led_r;
+		led-g      = &led_g;
+		led-b      = &led_b;
+	};
+};

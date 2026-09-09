@@ -1,0 +1,265 @@
+#include "sensors.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#include <zephyr/drivers/adc.h>
+#include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/sensor.h>
+#include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
+#include <zephyr/pm/device.h>
+
+LOG_MODULE_REGISTER(myco_sensors, LOG_LEVEL_INF);
+
+/* ── Devicetree ────────────────────────────────────────────────── */
+static const struct device *const sht4x  = DEVICE_DT_GET(DT_NODELABEL(sht4x));
+static const struct device *const bh1750 = DEVICE_DT_GET(DT_NODELABEL(bh1750));
+static const struct device *const i2c22  = DEVICE_DT_GET(DT_NODELABEL(i2c22));
+
+static const struct gpio_dt_spec sensor_en  = GPIO_DT_SPEC_GET(DT_ALIAS(sensor_en), gpios);
+static const struct gpio_dt_spec bh_dvi     = GPIO_DT_SPEC_GET(DT_ALIAS(bh_dvi), gpios);
+static const struct gpio_dt_spec soil_drive = GPIO_DT_SPEC_GET(DT_ALIAS(soil_drive), gpios);
+static const struct gpio_dt_spec led_r      = GPIO_DT_SPEC_GET(DT_ALIAS(led_r), gpios);
+static const struct gpio_dt_spec led_g      = GPIO_DT_SPEC_GET(DT_ALIAS(led_g), gpios);
+static const struct gpio_dt_spec led_b      = GPIO_DT_SPEC_GET(DT_ALIAS(led_b), gpios);
+
+/* idx 0/1 = sonde sol seg1/seg2, idx 2 = batterie (cf. overlay). */
+static const struct adc_dt_spec adc_soil[2] = {
+	ADC_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), 0),
+	ADC_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), 1),
+};
+static const struct adc_dt_spec adc_batt = ADC_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), 2);
+
+/* ── Réglages temporels ────────────────────────────────────────────
+ * SENSOR_3V3 : découplage local C7/C8 (100nF) + C9 (1µF), commuté par Q3.
+ * SOIL_* : front-end RC, R3/R4 = 220kΩ, C sonde ~15-500pF selon humidité
+ * (docs/pcb-design-decisions.md §2.6). τ ≈ 4µs (sec) → ~110µs (saturé).
+ * SOIL_CHARGE_US est le point d'échantillonnage sur la charge : À CALER
+ * empiriquement une fois la carte alimentée (viser un raw ~milieu d'échelle
+ * en sol nominal, monotone avec l'humidité). */
+#define RAIL_SETTLE_MS      3
+#define DVI_RESET_MARGIN_US 5    /* DVI reste bas ≥1µs après VCC (large ici) */
+#define DVI_RELEASE_US      20   /* laisse le BH1750 sortir de reset */
+#define SOIL_CHARGE_US      30
+#define SOIL_DISCHARGE_US   600  /* décharge active entre échantillons/segments */
+#define SOIL_SAMPLES        16   /* médiane — rejette les outliers (bursts BLE, contact intermittent) */
+
+#define BATT_DIVIDER_NUM 2  /* R11/R12 = 1M/1M → la broche lit Vbat/2 */
+#define BATT_DIVIDER_DEN 1
+
+/* ── PM device sur le bus I2C uniquement : quand le driver TWIM est
+ * suspendu, l'état pinctrl "sleep" (low-power-enable) déconnecte SDA/SCL —
+ * c'est ce que demande l'issue #19 tant que SENSOR_3V3 (et donc les
+ * pull-ups) est coupé. Les drivers SHT4x/BH1750 n'ont pas besoin de PM ici :
+ * leur commande de mesure est autonome (pas de reset requis), et le BH1750
+ * one-shot se ré-alimente tout seul sur réception de l'opcode.
+ * -EALREADY/-ENOSYS/-ENOTSUP tolérés. ─────────────────────────────────── */
+static void i2c_bus_pm(enum pm_device_action action)
+{
+	int rc = pm_device_action_run(i2c22, action);
+
+	if (rc && rc != -EALREADY && rc != -ENOSYS && rc != -ENOTSUP) {
+		LOG_WRN("pm_device %s(i2c22) = %d",
+			action == PM_DEVICE_ACTION_RESUME ? "resume" : "suspend", rc);
+	}
+}
+
+/* ── ADC ──────────────────────────────────────────────────────── */
+static int adc_read_raw(const struct adc_dt_spec *spec, int16_t *raw)
+{
+	struct adc_sequence seq = {
+		.buffer      = raw,
+		.buffer_size = sizeof(*raw),
+	};
+
+	int rc = adc_sequence_init_dt(spec, &seq);
+
+	if (rc == 0) {
+		rc = adc_read_dt(spec, &seq);
+	}
+	return rc;
+}
+
+static int adc_read_mv(const struct adc_dt_spec *spec, int *mv)
+{
+	int16_t raw = 0;
+	int rc = adc_read_raw(spec, &raw);
+
+	if (rc) {
+		return rc;
+	}
+
+	int32_t v = raw;
+
+	adc_raw_to_millivolts_dt(spec, &v);
+	*mv = v;
+	return 0;
+}
+
+static int cmp_u16(const void *a, const void *b)
+{
+	return (int)*(const uint16_t *)a - (int)*(const uint16_t *)b;
+}
+
+/* Charge le nœud RC via P1.08 pendant SOIL_CHARGE_US, échantillonne, décharge —
+ * répété SOIL_SAMPLES fois, renvoie la MÉDIANE. Sol humide → C grand → V plus
+ * bas au même instant → raw sec > raw humide (même sens que soil_dry > soil_wet).
+ * La médiane écarte les échantillons pollués par un burst TX BLE (nœud haute-Z,
+ * cf. journal §2.6) ou un contact intermittent. */
+static uint16_t soil_read_segment(const struct adc_dt_spec *spec)
+{
+	uint16_t s[SOIL_SAMPLES];
+
+	for (int i = 0; i < SOIL_SAMPLES; i++) {
+		int16_t raw = 0;
+
+		gpio_pin_set_dt(&soil_drive, 1);         /* charge */
+		k_busy_wait(SOIL_CHARGE_US);
+		(void)adc_read_raw(spec, &raw);
+		gpio_pin_set_dt(&soil_drive, 0);         /* décharge active */
+		k_busy_wait(SOIL_DISCHARGE_US);
+
+		s[i] = raw < 0 ? 0 : (uint16_t)raw;
+	}
+
+	qsort(s, SOIL_SAMPLES, sizeof(s[0]), cmp_u16);
+	return (uint16_t)(((uint32_t)s[SOIL_SAMPLES / 2 - 1] + s[SOIL_SAMPLES / 2]) / 2);
+}
+
+/* ── API ──────────────────────────────────────────────────────── */
+int sensors_init(void)
+{
+	int rc = 0;
+
+	/* GPIO d'abord, INCONDITIONNEL — au boot le rail capteurs est coupé
+	 * (SENSOR_EN active-low + pull-up R13), donc l'init du driver SHT4x
+	 * échoue sur son reset I2C et device_is_ready(sht4x) reste faux. Ce
+	 * n'est pas bloquant : on doit quand même piloter SENSOR_EN et
+	 * configurer l'ADC, sinon plus rien ne peut se réveiller ensuite. */
+	if (!gpio_is_ready_dt(&sensor_en) || !gpio_is_ready_dt(&bh_dvi) ||
+	    !gpio_is_ready_dt(&soil_drive)) {
+		LOG_ERR("GPIO contrôle capteurs pas prêt");
+		return -ENODEV;
+	}
+
+	/* Rail capteurs COUPÉ, DVI bas, sonde déchargée, LED éteintes. */
+	gpio_pin_configure_dt(&sensor_en, GPIO_OUTPUT_INACTIVE);
+	gpio_pin_configure_dt(&bh_dvi, GPIO_OUTPUT_INACTIVE);
+	gpio_pin_configure_dt(&soil_drive, GPIO_OUTPUT_INACTIVE);
+	gpio_pin_configure_dt(&led_r, GPIO_OUTPUT_INACTIVE);
+	gpio_pin_configure_dt(&led_g, GPIO_OUTPUT_INACTIVE);
+	gpio_pin_configure_dt(&led_b, GPIO_OUTPUT_INACTIVE);
+
+	for (int i = 0; i < 2; i++) {
+		if (adc_is_ready_dt(&adc_soil[i])) {
+			adc_channel_setup_dt(&adc_soil[i]);
+		} else {
+			LOG_ERR("ADC sonde seg%d pas prêt", i + 1);
+			rc = -ENODEV;
+		}
+	}
+	if (adc_is_ready_dt(&adc_batt)) {
+		adc_channel_setup_dt(&adc_batt);
+	} else {
+		LOG_ERR("ADC batterie pas prêt");
+		rc = -ENODEV;
+	}
+
+	/* Rail coupé au boot → bus I2C suspendu (SDA/SCL déconnectées). */
+	if (device_is_ready(i2c22)) {
+		i2c_bus_pm(PM_DEVICE_ACTION_SUSPEND);
+	} else {
+		LOG_ERR("i2c22 pas prêt");
+		rc = -ENODEV;
+	}
+
+	if (!device_is_ready(sht4x) || !device_is_ready(bh1750)) {
+		LOG_WRN("SHT40/BH1750 pas prêt au boot (rail coupé, normal) — "
+			"les lectures se feront quand même rail alimenté");
+	}
+
+	LOG_INF("sensors init %s — rail capteurs coupé", rc ? "PARTIEL" : "OK");
+	return rc;
+}
+
+int sensors_sample(struct myco_sample *out)
+{
+	struct sensor_value v;
+	int rc;
+
+	memset(out, 0, sizeof(*out));
+
+	/* 1. Rail capteurs ON (P1.14 bas → Q3/Q4 conduisent). */
+	gpio_pin_set_dt(&sensor_en, 1);
+	k_msleep(RAIL_SETTLE_MS);
+
+	/* 2. Bus I2C réactivé (repinctrl SDA/SCL en mode TWIM). */
+	i2c_bus_pm(PM_DEVICE_ACTION_RESUME);
+
+	/* 3. Séquence reset DVI du BH1750 : bas pendant ≥1µs après VCC, puis haut. */
+	k_busy_wait(DVI_RESET_MARGIN_US);
+	gpio_pin_set_dt(&bh_dvi, 1);
+	k_busy_wait(DVI_RELEASE_US);
+
+	/* 4. SHT40 — température + humidité. */
+	rc = sensor_sample_fetch(sht4x);
+	if (rc == 0) {
+		sensor_channel_get(sht4x, SENSOR_CHAN_AMBIENT_TEMP, &v);
+		out->temp_c = (float)v.val1 + (float)v.val2 / 1000000.0f;
+		sensor_channel_get(sht4x, SENSOR_CHAN_HUMIDITY, &v);
+		out->rh_pct = (float)v.val1 + (float)v.val2 / 1000000.0f;
+		out->sht_ok = true;
+	} else {
+		LOG_WRN("SHT40 fetch: %d", rc);
+	}
+
+	/* 5. BH1750 — luminosité. */
+	rc = sensor_sample_fetch(bh1750);
+	if (rc == 0) {
+		sensor_channel_get(bh1750, SENSOR_CHAN_LIGHT, &v);
+		out->lux = (float)v.val1 + (float)v.val2 / 1000000.0f;
+		out->bh_ok = true;
+	} else {
+		LOG_WRN("BH1750 fetch: %d", rc);
+	}
+
+	/* 6. Batterie — pont 2:1 (vivant seulement pendant que SENSOR_EN est actif). */
+	int pin_mv = 0;
+
+	rc = adc_read_mv(&adc_batt, &pin_mv);
+	if (rc == 0) {
+		out->batt_mv = pin_mv * BATT_DIVIDER_NUM / BATT_DIVIDER_DEN;
+	} else {
+		LOG_WRN("ADC batterie: %d", rc);
+	}
+
+	/* 7. DVI bas, bus I2C suspendu (SDA/SCL déconnectées), rail capteurs OFF. */
+	gpio_pin_set_dt(&bh_dvi, 0);
+	i2c_bus_pm(PM_DEVICE_ACTION_SUSPEND);
+	gpio_pin_set_dt(&sensor_en, 0);
+
+	/* 8. Sonde sol — front-end RC, indépendant du rail capteurs (P1.08 direct). */
+	out->soil_raw[0] = soil_read_segment(&adc_soil[0]);
+	out->soil_raw[1] = soil_read_segment(&adc_soil[1]);
+	out->soil_raw_avg = (uint16_t)(((uint32_t)out->soil_raw[0] + out->soil_raw[1]) / 2);
+
+	return (out->sht_ok || out->bh_ok) ? 0 : -EIO;
+}
+
+void sensors_led_set(bool r, bool g, bool b)
+{
+	gpio_pin_set_dt(&led_r, r);
+	gpio_pin_set_dt(&led_g, g);
+	gpio_pin_set_dt(&led_b, b);
+}
+
+void sensors_led_blink_ok(void)
+{
+	for (int i = 0; i < 2; i++) {
+		gpio_pin_set_dt(&led_g, 1);
+		k_msleep(60);
+		gpio_pin_set_dt(&led_g, 0);
+		k_msleep(60);
+	}
+}

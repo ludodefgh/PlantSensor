@@ -4,4 +4,14 @@ cmake_minimum_required(VERSION 3.20.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(myco)
 
-target_sources(app PRIVATE src/main.c)
+target_sources(app PRIVATE
+	src/main.c
+	src/sensors.c
+	src/ble_app.c
+	src/ble_config_app.c
+	src/zigbee_app.c
+	src/protocol_mode.c
+	src/device_config.c
+	src/zb_soil_moisture_defs.c
+	src/zb_myco_config_defs.c
+)
