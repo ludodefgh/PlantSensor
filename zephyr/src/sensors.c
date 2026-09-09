@@ -142,24 +142,26 @@ int sensors_init(void)
 {
 	int rc = 0;
 
-	/* GPIO d'abord, INCONDITIONNEL — au boot le rail capteurs est coupé
-	 * (SENSOR_EN active-low + pull-up R13), donc l'init du driver SHT4x
-	 * échoue sur son reset I2C et device_is_ready(sht4x) reste faux. Ce
-	 * n'est pas bloquant : on doit quand même piloter SENSOR_EN et
-	 * configurer l'ADC, sinon plus rien ne peut se réveiller ensuite. */
-	if (!gpio_is_ready_dt(&sensor_en) || !gpio_is_ready_dt(&bh_dvi) ||
-	    !gpio_is_ready_dt(&soil_drive)) {
-		LOG_ERR("GPIO contrôle capteurs pas prêt");
-		return -ENODEV;
-	}
-
-	/* Rail capteurs COUPÉ, DVI bas, sonde déchargée, LED éteintes. */
-	gpio_pin_configure_dt(&sensor_en, GPIO_OUTPUT_INACTIVE);
-	gpio_pin_configure_dt(&bh_dvi, GPIO_OUTPUT_INACTIVE);
-	gpio_pin_configure_dt(&soil_drive, GPIO_OUTPUT_INACTIVE);
+	/* GPIO en tout premier, INCONDITIONNEL — rien d'autre ne configure ces
+	 * broches (pas de driver gpio-leds compilé), il ne faut PAS qu'elles
+	 * flottent : LED côté cathode = conduction (~1.5-6mA), SENSOR_EN flottant
+	 * = rail capteurs indéfini. Rail COUPÉ, DVI bas, sonde déchargée, LED OFF.
+	 * (Au boot le rail est de toute façon coupé côté HW : SENSOR_EN active-low
+	 * + pull-up R13 → l'init du driver SHT4x échoue sur son reset I2C, non
+	 * bloquant, la lecture se fera rail alimenté.) */
 	gpio_pin_configure_dt(&led_r, GPIO_OUTPUT_INACTIVE);
 	gpio_pin_configure_dt(&led_g, GPIO_OUTPUT_INACTIVE);
 	gpio_pin_configure_dt(&led_b, GPIO_OUTPUT_INACTIVE);
+	gpio_pin_configure_dt(&sensor_en, GPIO_OUTPUT_INACTIVE);
+	gpio_pin_configure_dt(&bh_dvi, GPIO_OUTPUT_INACTIVE);
+	gpio_pin_configure_dt(&soil_drive, GPIO_OUTPUT_INACTIVE);
+
+	if (!gpio_is_ready_dt(&sensor_en) || !gpio_is_ready_dt(&bh_dvi) ||
+	    !gpio_is_ready_dt(&soil_drive) || !gpio_is_ready_dt(&led_r) ||
+	    !gpio_is_ready_dt(&led_g) || !gpio_is_ready_dt(&led_b)) {
+		LOG_ERR("GPIO contrôle capteurs/LED pas prêt");
+		rc = -ENODEV;
+	}
 
 	for (int i = 0; i < 2; i++) {
 		if (adc_is_ready_dt(&adc_soil[i])) {

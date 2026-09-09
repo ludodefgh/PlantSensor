@@ -21,7 +21,9 @@
 #include "ble_config_app.h"
 #include "protocol_mode.h"
 #include "sensors.h"
+#if defined(CONFIG_ZIGBEE_ADD_ON)
 #include "zigbee_app.h"
+#endif
 
 LOG_MODULE_REGISTER(myco, LOG_LEVEL_INF);
 
@@ -62,12 +64,19 @@ int main(void)
 	}
 
 	switch (mode) {
+#if defined(CONFIG_ZIGBEE_ADD_ON)
 	case PROTOCOL_MODE_ZIGBEE:
 		return zigbee_app_run();
+#endif
 	case PROTOCOL_MODE_BLE_CONFIG:
 		return ble_config_app_run();
 	case PROTOCOL_MODE_BLE:
 	default:
+#if !defined(CONFIG_ZIGBEE_ADD_ON)
+		if (mode == PROTOCOL_MODE_ZIGBEE) {
+			LOG_WRN("NVS demande Zigbee mais ce build est BLE-only → BLE");
+		}
+#endif
 		return ble_app_run();
 	}
 }

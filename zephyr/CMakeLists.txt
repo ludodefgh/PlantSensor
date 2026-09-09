@@ -9,9 +9,14 @@ target_sources(app PRIVATE
 	src/sensors.c
 	src/ble_app.c
 	src/ble_config_app.c
-	src/zigbee_app.c
 	src/protocol_mode.c
 	src/device_config.c
+)
+
+# Stack Zigbee (ZBOSS) — pas compilée dans le build BLE-only (ble_only.conf,
+# CONFIG_ZIGBEE_ADD_ON=n), qui vise la conso pile bouton.
+target_sources_ifdef(CONFIG_ZIGBEE_ADD_ON app PRIVATE
+	src/zigbee_app.c
 	src/zb_soil_moisture_defs.c
 	src/zb_myco_config_defs.c
 )

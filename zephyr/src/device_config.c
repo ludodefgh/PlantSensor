@@ -55,7 +55,10 @@ int device_config_set(const struct device_config *cfg)
 
 /* ── Commande shell (RTT) : calibration sol / intervalle sans l'app compagnon.
  * `ble_app`/`zigbee_app` gardent un pointeur sur current_cfg et le relisent à
- * chaque cycle → effet LIVE, pas besoin de reboot (mais persiste aussi en NVS). */
+ * chaque cycle → effet LIVE, pas besoin de reboot (mais persiste aussi en NVS).
+ * Build dev seulement — en prod (CONFIG_SHELL=n) : app compagnon / cluster Zigbee. */
+#if defined(CONFIG_SHELL)
+
 static int cmd_config_show(const struct shell *sh, size_t argc, char **argv)
 {
 	ARG_UNUSED(argc);
@@ -112,3 +115,5 @@ SHELL_STATIC_SUBCMD_SET_CREATE(config_cmds,
 	SHELL_SUBCMD_SET_END);
 
 SHELL_CMD_REGISTER(config, &config_cmds, "Calibration sol / intervalle de report", NULL);
+
+#endif /* CONFIG_SHELL */
