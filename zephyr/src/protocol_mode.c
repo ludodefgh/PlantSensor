@@ -66,7 +66,7 @@ const char *protocol_mode_name(enum protocol_mode mode)
 /* ── Commande shell (RTT) : selectionner le protocole sans reflasher ─────
  * "protocol set <ble|zigbee>" puis "protocol reboot" (ou tout reboot) pour
  * appliquer. Compilee seulement si le shell est actif (build dev) — en prod
- * (prod.conf, CONFIG_SHELL=n) c'est le DIP4 + l'app compagnon qui pilotent.
+ * (prod.conf, CONFIG_SHELL=n) c'est le DIP1 + l'app compagnon qui pilotent.
  * ────────────────────────────────────────────────────────────────────── */
 #if defined(CONFIG_SHELL)
 

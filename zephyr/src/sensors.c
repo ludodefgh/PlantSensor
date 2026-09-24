@@ -10,6 +10,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/pm/device.h>
+#include <hal/nrf_twim.h>
 
 LOG_MODULE_REGISTER(myco_sensors, LOG_LEVEL_INF);
 
@@ -18,6 +19,8 @@ static const struct device *const sht4x  = DEVICE_DT_GET(DT_NODELABEL(sht4x));
 static const struct device *const bh1750 = DEVICE_DT_GET(DT_NODELABEL(bh1750));
 static const struct device *const i2c22  = DEVICE_DT_GET(DT_NODELABEL(i2c22));
 static const struct device *const gpio1  = DEVICE_DT_GET(DT_NODELABEL(gpio1));
+
+static NRF_TWIM_Type *const twim22 = (NRF_TWIM_Type *)DT_REG_ADDR(DT_NODELABEL(i2c22));
 
 /* SDA/SCL = P1.10/P1.11 (cf. pinctrl i2c22 de l'overlay). Forcées basses via
  * GPIO pendant le power-cycle du rail pour décharger vite SENSOR_3V3. */
@@ -42,16 +45,21 @@ static const struct adc_dt_spec adc_batt = ADC_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr
  * SENSOR_3V3 : découplage local C7/C8 (100nF) + C9 (1µF), commuté par Q3.
  * SOIL_* : front-end RC, R3/R4 = 220kΩ, C sonde ~15-500pF selon humidité
  * (docs/pcb-design-decisions.md §2.6). τ ≈ 4µs (sec) → ~110µs (saturé).
- * SOIL_CHARGE_US est le point d'échantillonnage sur la charge : À CALER
- * empiriquement une fois la carte alimentée (viser un raw ~milieu d'échelle
- * en sol nominal, monotone avec l'humidité). */
+ * SOIL_CHARGE_US est le point d'échantillonnage sur la charge. Calé par
+ * `soil sweep` (2026-09-24) : à l'air la sonde sature à ~3688 dès 5 µs (le
+ * temps d'acquisition ADC suffit à charger le nœud), côté mouillé le raw
+ * monte avec la durée (1887 @5µs → 2334 @30µs → 2704 @60µs, mouchoir
+ * détrempé). L'écart air/mouillé est donc maximal au plus court : 5 µs =
+ * +33 % de plage vs 30 µs. Changer cette valeur impose de recalibrer. */
 #define SENSOR_OFF_MS       40   /* power-cycle du rail en début de cycle : POR
 				  * garanti des capteurs (SDA/SCL tirées basses via
 				  * GPIO → R1/R2 vident SENSOR_3V3 en ~ms) */
+#define SENSOR_RETRY_OFF_MS 250  /* 2e power-cycle, plus long, si SHT40 ET BH1750
+				  * ont échoué (wedge I2C après reset soft) */
 #define RAIL_SETTLE_MS      3
 #define DVI_RESET_MARGIN_US 5    /* DVI reste bas ≥1µs après VCC (large ici) */
 #define DVI_RELEASE_US      20   /* laisse le BH1750 sortir de reset */
-#define SOIL_CHARGE_US      30
+#define SOIL_CHARGE_US      5    /* défaut ; réglable en dev via `soil charge` */
 #define SOIL_DISCHARGE_US   600  /* décharge active entre échantillons/segments */
 #define SOIL_SAMPLES        16   /* médiane — rejette les outliers (bursts BLE, contact intermittent) */
 
@@ -107,6 +115,12 @@ static int adc_read_mv(const struct adc_dt_spec *spec, int *mv)
 	return 0;
 }
 
+/* Point d'échantillonnage de la charge RC — variable pour pouvoir le balayer
+ * depuis le shell (dev). La sonde peut être lue depuis le thread de l'app ET
+ * le thread shell : soil_lock sérialise l'accès à P1.08 + ADC sonde. */
+static uint32_t soil_charge_us = SOIL_CHARGE_US;
+static K_MUTEX_DEFINE(soil_lock);
+
 static int cmp_u16(const void *a, const void *b)
 {
 	return (int)*(const uint16_t *)a - (int)*(const uint16_t *)b;
@@ -117,7 +131,7 @@ static int cmp_u16(const void *a, const void *b)
  * bas au même instant → raw sec > raw humide (même sens que soil_dry > soil_wet).
  * La médiane écarte les échantillons pollués par un burst TX BLE (nœud haute-Z,
  * cf. journal §2.6) ou un contact intermittent. */
-static uint16_t soil_read_segment(const struct adc_dt_spec *spec)
+static uint16_t soil_read_segment(const struct adc_dt_spec *spec, uint32_t charge_us)
 {
 	uint16_t s[SOIL_SAMPLES];
 
@@ -125,7 +139,7 @@ static uint16_t soil_read_segment(const struct adc_dt_spec *spec)
 		int16_t raw = 0;
 
 		gpio_pin_set_dt(&soil_drive, 1);         /* charge */
-		k_busy_wait(SOIL_CHARGE_US);
+		k_busy_wait(charge_us);
 		(void)adc_read_raw(spec, &raw);
 		gpio_pin_set_dt(&soil_drive, 0);         /* décharge active */
 		k_busy_wait(SOIL_DISCHARGE_US);
@@ -186,51 +200,74 @@ int sensors_init(void)
 		rc = -ENODEV;
 	}
 
-	if (!device_is_ready(sht4x) || !device_is_ready(bh1750)) {
-		LOG_WRN("SHT40/BH1750 pas prêt au boot (rail coupé, normal) — "
-			"les lectures se feront quand même rail alimenté");
-	}
+	/* SHT40/BH1750 en deferred-init (overlay) : pas encore initialisés ici,
+	 * c'est normal — device_init() à la 1re acquisition, rail allumé. */
 
 	LOG_INF("sensors init %s — rail capteurs coupé", rc ? "PARTIEL" : "OK");
 	return rc;
 }
 
-int sensors_sample(struct myco_sample *out)
+/* Power-cycle propre du rail capteurs → POR garanti, même après un reboot
+ * (sys_reboot / reset SWD) qui a coupé une transaction I2C et laissé un
+ * capteur/le TWIM wedgé. Laisse le rail ON, bus I2C actif, DVI haut.
+ *   - bus suspendu (pinctrl "sleep" → SDA/SCL relâchées par le TWIM)
+ *   - SDA/SCL forcées BASSES via GPIO : les pull-ups R1/R2 (4.7k, sur
+ *     SENSOR_3V3) débitent alors ~1.4mA → le 1.2µF (C7/C8/C9) se vide en
+ *     quelques ms (sinon, capteurs à ~0µA, le rail ne bougerait pas).
+ * Si log_lines : lit SDA/SCL en entrée juste après la remise sous tension,
+ * avant que le TWIM les reprenne (1 = libre ; 0 = un capteur tient le bus). */
+static void sensor_rail_power_cycle(uint32_t off_ms, bool log_lines)
 {
-	struct sensor_value v;
-	int rc;
-
-	memset(out, 0, sizeof(*out));
-
-	/* 1. Power-cycle propre du rail capteurs → POR garanti à chaque cycle,
-	 * même après un reboot (sys_reboot / reset SWD) qui a coupé une
-	 * transaction I2C et laissé un capteur/le TWIM wedgé.
-	 *   - bus suspendu (pinctrl "sleep" → SDA/SCL relâchées par le TWIM)
-	 *   - SDA/SCL forcées BASSES via GPIO : les pull-ups R1/R2 (4.7k, sur
-	 *     SENSOR_3V3) débitent alors ~1.4mA → le 1.2µF (C7/C8/C9) se vide en
-	 *     quelques ms (sinon, capteurs à ~0µA, le rail ne bougerait pas). */
 	i2c_bus_pm(PM_DEVICE_ACTION_SUSPEND);
+
+	/* Tente de sortir le TWIM d'un état SUSPENDED résiduel. Constaté
+	 * (2026-09-24) après un reset soft (sys_reboot, reset SWD) : TWIM
+	 * ENABLE=6 + INTEN armé mais AUCUN event (ni STOPPED, ni ERROR, ni DMA),
+	 * SCL tiré bas par le TWIM → chaque transfert finit en -ETIMEDOUT, lignes
+	 * libres dès qu'il est désactivé. Ni disable/enable, ni power-cycle du
+	 * rail n'en sortent ; un reset pin (SW2) oui. STOP + RESUME écrits par SWD
+	 * l'ont débloqué une fois, mais ne suffisent pas toujours seuls — la cause
+	 * de fond visée est l'init driver sur bus mort (deferred-init, overlay).
+	 * Inoffensif sur un TWIM au repos (désactivé ici). */
+	nrf_twim_task_trigger(twim22, NRF_TWIM_TASK_STOP);
+	nrf_twim_task_trigger(twim22, NRF_TWIM_TASK_RESUME);
+
 	gpio_pin_set_dt(&bh_dvi, 0);
 	gpio_pin_configure(gpio1, SDA_PIN, GPIO_OUTPUT_LOW);
 	gpio_pin_configure(gpio1, SCL_PIN, GPIO_OUTPUT_LOW);
 	gpio_pin_set_dt(&sensor_en, 0);
-	k_msleep(SENSOR_OFF_MS);
+	k_msleep(off_ms);
 	gpio_pin_configure(gpio1, SDA_PIN, GPIO_DISCONNECTED);
 	gpio_pin_configure(gpio1, SCL_PIN, GPIO_DISCONNECTED);
 	gpio_pin_set_dt(&sensor_en, 1);   /* P1.14 bas → Q3/Q4 conduisent */
 	k_msleep(RAIL_SETTLE_MS);
 
-	/* 2. Bus I2C réactivé (repinctrl SDA/SCL en mode TWIM) + recovery
+	if (log_lines) {
+		gpio_pin_configure(gpio1, SDA_PIN, GPIO_INPUT);
+		gpio_pin_configure(gpio1, SCL_PIN, GPIO_INPUT);
+		LOG_WRN("Lignes I2C apres power-cycle %ums : SDA=%d SCL=%d",
+			off_ms, gpio_pin_get(gpio1, SDA_PIN), gpio_pin_get(gpio1, SCL_PIN));
+		gpio_pin_configure(gpio1, SDA_PIN, GPIO_DISCONNECTED);
+		gpio_pin_configure(gpio1, SCL_PIN, GPIO_DISCONNECTED);
+	}
+
+	/* Bus I2C réactivé (repinctrl SDA/SCL en mode TWIM) + recovery
 	 * (SCL 9 clocks + STOP) — filet de sécurité. -ENOSYS toléré. */
 	i2c_bus_pm(PM_DEVICE_ACTION_RESUME);
 	(void)i2c_recover_bus(i2c22);
 
-	/* 3. Séquence reset DVI du BH1750 : bas pendant ≥1µs après VCC, puis haut. */
+	/* Séquence reset DVI du BH1750 : bas pendant ≥1µs après VCC, puis haut. */
 	k_busy_wait(DVI_RESET_MARGIN_US);
 	gpio_pin_set_dt(&bh_dvi, 1);
 	k_busy_wait(DVI_RELEASE_US);
+}
 
-	/* 4. SHT40 — température + humidité. */
+static void read_i2c_sensors(struct myco_sample *out)
+{
+	struct sensor_value v;
+	int rc;
+
+	/* SHT40 — température + humidité. */
 	rc = sensor_sample_fetch(sht4x);
 	if (rc == 0) {
 		sensor_channel_get(sht4x, SENSOR_CHAN_AMBIENT_TEMP, &v);
@@ -242,7 +279,7 @@ int sensors_sample(struct myco_sample *out)
 		LOG_WRN("SHT40 fetch: %d", rc);
 	}
 
-	/* 5. BH1750 — luminosité. */
+	/* BH1750 — luminosité. */
 	rc = sensor_sample_fetch(bh1750);
 	if (rc == 0) {
 		sensor_channel_get(bh1750, SENSOR_CHAN_LIGHT, &v);
@@ -251,8 +288,41 @@ int sensors_sample(struct myco_sample *out)
 	} else {
 		LOG_WRN("BH1750 fetch: %d", rc);
 	}
+}
 
-	/* 6. Batterie — pont 2:1 (vivant seulement pendant que SENSOR_EN est actif). */
+static bool drivers_inited;
+
+int sensors_sample(struct myco_sample *out)
+{
+	int rc;
+
+	memset(out, 0, sizeof(*out));
+
+	/* 1-3. Power-cycle du rail, puis SHT40 + BH1750. Les drivers sont en
+	 * deferred-init (overlay) : init ici, une seule fois, rail allumé — jamais
+	 * de transaction I2C sur bus mort au boot. Un échec d'init n'empêche pas
+	 * les lectures (les fetch ne dépendent pas du résultat d'init). */
+	sensor_rail_power_cycle(SENSOR_OFF_MS, false);
+	if (!drivers_inited) {
+		int rc_sht = device_init(sht4x);
+		int rc_bh = device_init(bh1750);
+
+		LOG_INF("Init drivers capteurs (rail ON) : sht4x=%d bh1750=%d", rc_sht, rc_bh);
+		drivers_inited = true;
+	}
+	read_i2c_sensors(out);
+
+	/* 4. Les deux muets = wedge I2C typique après un reset soft (cf.
+	 * mémoire projet) : 2e power-cycle plus long, et une seule relance. */
+	if (!out->sht_ok && !out->bh_ok) {
+		LOG_WRN("SHT40 et BH1750 muets — power-cycle %ums et relance",
+			SENSOR_RETRY_OFF_MS);
+		sensor_rail_power_cycle(SENSOR_RETRY_OFF_MS, true);
+		read_i2c_sensors(out);
+		LOG_WRN("Relance : sht=%d bh=%d", out->sht_ok, out->bh_ok);
+	}
+
+	/* 5. Batterie — pont 2:1 (vivant seulement pendant que SENSOR_EN est actif). */
 	int pin_mv = 0;
 
 	rc = adc_read_mv(&adc_batt, &pin_mv);
@@ -262,24 +332,128 @@ int sensors_sample(struct myco_sample *out)
 		LOG_WRN("ADC batterie: %d", rc);
 	}
 
-	/* 7. DVI bas, bus I2C suspendu (SDA/SCL déconnectées), rail capteurs OFF. */
+	/* 6. DVI bas, bus I2C suspendu (SDA/SCL déconnectées), rail capteurs OFF. */
 	gpio_pin_set_dt(&bh_dvi, 0);
 	i2c_bus_pm(PM_DEVICE_ACTION_SUSPEND);
 	gpio_pin_set_dt(&sensor_en, 0);
 
-	/* 8. Sonde sol — front-end RC, indépendant du rail capteurs (P1.08 direct). */
-	out->soil_raw[0] = soil_read_segment(&adc_soil[0]);
-	out->soil_raw[1] = soil_read_segment(&adc_soil[1]);
+	/* 7. Sonde sol — front-end RC, indépendant du rail capteurs (P1.08 direct). */
+	sensors_read_soil(out->soil_raw);
 	out->soil_raw_avg = (uint16_t)(((uint32_t)out->soil_raw[0] + out->soil_raw[1]) / 2);
 
 	return (out->sht_ok || out->bh_ok) ? 0 : -EIO;
 }
+
+static void read_soil_at(uint16_t raw[2], uint32_t charge_us)
+{
+	k_mutex_lock(&soil_lock, K_FOREVER);
+	raw[0] = soil_read_segment(&adc_soil[0], charge_us);
+	raw[1] = soil_read_segment(&adc_soil[1], charge_us);
+	k_mutex_unlock(&soil_lock);
+}
+
+void sensors_read_soil(uint16_t raw[2])
+{
+	read_soil_at(raw, soil_charge_us);
+}
+
+/* ── Shell (dev) : caler SOIL_CHARGE_US. `soil sweep` balaie le point
+ * d'échantillonnage — lancer sonde à l'air, puis dans l'eau, et garder la
+ * valeur qui maximise l'écart. `soil charge <us>` l'applique en direct
+ * (non persisté : reporter la valeur retenue dans SOIL_CHARGE_US). ───── */
+#if defined(CONFIG_SHELL)
+#include <zephyr/shell/shell.h>
+
+static int cmd_soil_read(const struct shell *sh, size_t argc, char **argv)
+{
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
+	uint16_t raw[2];
+
+	read_soil_at(raw, soil_charge_us);
+	shell_print(sh, "charge=%uus  seg1=%u seg2=%u avg=%u", soil_charge_us,
+		    raw[0], raw[1], (raw[0] + raw[1]) / 2);
+	return 0;
+}
+
+static int cmd_soil_sweep(const struct shell *sh, size_t argc, char **argv)
+{
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
+	static const uint16_t steps[] = {5, 8, 10, 12, 15, 18, 20, 25, 30, 40, 50, 60};
+
+	for (int i = 0; i < ARRAY_SIZE(steps); i++) {
+		uint16_t raw[2];
+
+		read_soil_at(raw, steps[i]);
+		shell_print(sh, "charge=%2uus  seg1=%4u seg2=%4u avg=%4u", steps[i],
+			    raw[0], raw[1], (raw[0] + raw[1]) / 2);
+	}
+	return 0;
+}
+
+static int cmd_soil_charge(const struct shell *sh, size_t argc, char **argv)
+{
+	if (argc == 2) {
+		long v = strtol(argv[1], NULL, 10);
+
+		if (v < 1 || v > 500) {
+			shell_error(sh, "Hors plage (1..500 us)");
+			return -EINVAL;
+		}
+		soil_charge_us = (uint32_t)v;
+	}
+	shell_print(sh, "charge=%uus (non persiste)", soil_charge_us);
+	return 0;
+}
+
+SHELL_STATIC_SUBCMD_SET_CREATE(soil_cmds,
+	SHELL_CMD(read, NULL, "Lit la sonde au point de charge courant", cmd_soil_read),
+	SHELL_CMD(sweep, NULL, "Balaie le point de charge 5..60 us", cmd_soil_sweep),
+	SHELL_CMD(charge, NULL, "soil charge [us] : lit/regle le point de charge", cmd_soil_charge),
+	SHELL_SUBCMD_SET_END);
+
+SHELL_CMD_REGISTER(soil, &soil_cmds, "Sonde sol : lecture / calage du point de charge", NULL);
+
+/* `sensors sample` : acquisition complète à la demande — pour diagnostiquer
+ * le wedge I2C en direct (les logs de relance sortent sur le canal log). */
+static int cmd_sensors_sample(const struct shell *sh, size_t argc, char **argv)
+{
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
+	struct myco_sample s;
+	int rc = sensors_sample(&s);
+
+	shell_print(sh, "rc=%d sht=%d bh=%d T=%d.%02d RH=%d lux=%d soil=%u/%u bat=%dmV", rc,
+		    s.sht_ok, s.bh_ok, (int)s.temp_c, abs((int)(s.temp_c * 100) % 100),
+		    (int)s.rh_pct, (int)s.lux, s.soil_raw[0], s.soil_raw[1], s.batt_mv);
+	return 0;
+}
+
+SHELL_STATIC_SUBCMD_SET_CREATE(sensors_cmds,
+	SHELL_CMD(sample, NULL, "Acquisition complete (rail, I2C, batterie, sonde)",
+		  cmd_sensors_sample),
+	SHELL_SUBCMD_SET_END);
+
+SHELL_CMD_REGISTER(sensors, &sensors_cmds, "Capteurs : diagnostic", NULL);
+#endif /* CONFIG_SHELL */
 
 void sensors_led_set(bool r, bool g, bool b)
 {
 	gpio_pin_set_dt(&led_r, r);
 	gpio_pin_set_dt(&led_g, g);
 	gpio_pin_set_dt(&led_b, b);
+}
+
+void sensors_led_boot_sequence(void)
+{
+	const struct gpio_dt_spec *leds[] = {&led_r, &led_g, &led_b};
+
+	for (int i = 0; i < ARRAY_SIZE(leds); i++) {
+		gpio_pin_set_dt(leds[i], 1);
+		k_msleep(150);
+		gpio_pin_set_dt(leds[i], 0);
+	}
 }
 
 void sensors_led_blink_ok(void)

@@ -40,8 +40,16 @@ int sensors_init(void);
  * Remplit *out. Retourne 0 si au moins un capteur a répondu, <0 sinon. */
 int sensors_sample(struct myco_sample *out);
 
+/* Lecture de la sonde sol seule (RC 2 segments, médiane de SOIL_SAMPLES par
+ * segment), sans toucher au rail capteurs — pour la lecture live du mode
+ * config (calibration depuis l'app compagnon). ~25 ms. */
+void sensors_read_soil(uint16_t raw[2]);
+
 /* LED RGB (active-low sur le host PCB). true = allumé. */
 void sensors_led_set(bool r, bool g, bool b);
+
+/* Rouge → vert → bleu, 150 ms chacun — "le firmware a démarré" (~450 ms). */
+void sensors_led_boot_sequence(void);
 
 /* Deux flashs verts rapides — "cycle de report OK", comme la Phase 2. */
 void sensors_led_blink_ok(void);

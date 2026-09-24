@@ -25,7 +25,7 @@
  *   LED verte : P2.04  (J2 p13) — GPIO out    anodes communes → VOUT_3V3)
  *   LED bleue : P2.06  (J2 p11) — GPIO out
  *   NRESET    : (J2 p1)                     — SW2 + R10, rien à faire côté firmware
- *   DIP 1..4  : P2.00/01/02/03 (J2 p17/16/15/14) — non utilisé pour l'instant
+ *   DIP 1..4  : P2.00/01/02/03 (J2 p17/16/15/14) — DIP1 = mode config, 2..4 libres
  *   VOUT_3V3  : J1 p9  — le boost du host alimente VDD_NRF du module ici
  *   GND       : J1 p1, J1 p8
  *
@@ -106,15 +106,22 @@
 	pinctrl-names = "default", "sleep";
 	clock-frequency = <400000>;
 
+	/* deferred-init : pas d'init driver au boot — SENSOR_3V3 est alors coupé,
+	 * SCL/SDA tirées bas par les capteurs non alimentés, et la transaction
+	 * d'init (soft reset SHT4x) part sur un bus mort jusqu'au timeout 500 ms.
+	 * Suspecté de laisser le TWIM coincé après un reset soft (cf. sensors.c).
+	 * src/sensors.c fait device_init() à la 1re acquisition, rail allumé. */
 	sht4x: sht4x@44 {
 		compatible = "sensirion,sht4x";
 		reg = <0x44>;
 		repeatability = <2>;  /* 0=low 1=med 2=high(8.2ms) */
+		zephyr,deferred-init;
 	};
 
 	bh1750: bh1750@23 {
 		compatible = "rohm,bh1750";
 		reg = <0x23>;
+		zephyr,deferred-init;
 	};
 };
 
@@ -189,15 +196,17 @@
 		};
 	};
 
-	/* DIP switch SW1 — position 4 (P2.03, J2 p14) : fermée au boot → force le
+	/* DIP switch SW1 — position 1 (P2.00, J2 p17) : fermée au boot → force le
 	 * mode config (app compagnon), quel que soit le mode persisté en NVS.
-	 * Fermé = broche tirée à la masse par le switch = actif. */
+	 * Fermé = broche tirée à la masse par le switch = actif.
+	 * (Était la position 4 / P2.03 : ce DIP a chauffé au fer sur la carte et
+	 * fuit un peu à l'état ouvert → lu fermé en permanence.) */
 	dip_switch {
 		compatible = "gpio-keys";
 
 		dip_cfg: dip_cfg {
-			gpios = <&gpio2 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-			label = "DIP4 config-mode";
+			gpios = <&gpio2 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "DIP1 config-mode";
 		};
 	};
 

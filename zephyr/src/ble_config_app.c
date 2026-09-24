@@ -5,6 +5,12 @@
  * persiste en NVS (device_config.c) et reboote dans le mode radio choisi
  * (protocol_mode.c). Rien n'est applique tant que "commit" n'est pas
  * ecrit — la connexion peut se couper sans effet, comme annuler.
+ *
+ * Lecture live de la sonde sol (caracteristique "soil_live", lecture seule) :
+ * la boucle du mode config echantillonne la sonde toutes les
+ * SOIL_LIVE_PERIOD_MS dans une fenetre glissante de SOIL_LIVE_WINDOW_MS ;
+ * une lecture GATT renvoie la moyenne de cette fenetre, pour que
+ * l'utilisateur relise sec/humide depuis l'app et les saisisse lui-meme.
  */
 
 #include "ble_config_app.h"
@@ -17,10 +23,12 @@
 #include <zephyr/bluetooth/uuid.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/sys/byteorder.h>
 #include <zephyr/sys/reboot.h>
 
 #include "device_config.h"
 #include "protocol_mode.h"
+#include "sensors.h"
 
 LOG_MODULE_REGISTER(myco_config, LOG_LEVEL_INF);
 
@@ -39,6 +47,8 @@ LOG_MODULE_REGISTER(myco_config, LOG_LEVEL_INF);
 	BT_UUID_128_ENCODE(0x59ad0000, 0x1212, 0x4a2d, 0x8b1e, 0x2c9f4a5d0005)
 #define BT_UUID_MYCO_CFG_COMMIT_VAL \
 	BT_UUID_128_ENCODE(0x59ad0000, 0x1212, 0x4a2d, 0x8b1e, 0x2c9f4a5d0006)
+#define BT_UUID_MYCO_CFG_SOIL_LIVE_VAL \
+	BT_UUID_128_ENCODE(0x59ad0000, 0x1212, 0x4a2d, 0x8b1e, 0x2c9f4a5d0007)
 
 static const struct bt_uuid_128 svc_uuid = BT_UUID_INIT_128(BT_UUID_MYCO_CFG_SVC_VAL);
 static const struct bt_uuid_128 soil_dry_uuid = BT_UUID_INIT_128(BT_UUID_MYCO_CFG_SOIL_DRY_VAL);
@@ -47,10 +57,65 @@ static const struct bt_uuid_128 interval_uuid = BT_UUID_INIT_128(BT_UUID_MYCO_CF
 static const struct bt_uuid_128 target_mode_uuid =
 	BT_UUID_INIT_128(BT_UUID_MYCO_CFG_TARGET_MODE_VAL);
 static const struct bt_uuid_128 commit_uuid = BT_UUID_INIT_128(BT_UUID_MYCO_CFG_COMMIT_VAL);
+static const struct bt_uuid_128 soil_live_uuid = BT_UUID_INIT_128(BT_UUID_MYCO_CFG_SOIL_LIVE_VAL);
 
 /* Brouillon modifie par l'app compagnon ; applique seulement au commit. */
 static struct device_config staging_cfg;
 static uint8_t staging_target_mode = PROTOCOL_MODE_BLE;
+
+/* ── Fenetre glissante de lectures sonde (seg1, seg2) ──────────────── */
+#define SOIL_LIVE_PERIOD_MS 250
+#define SOIL_LIVE_WINDOW_MS 5000
+#define SOIL_LIVE_SLOTS     (SOIL_LIVE_WINDOW_MS / SOIL_LIVE_PERIOD_MS)
+
+static uint16_t soil_live_buf[SOIL_LIVE_SLOTS][2];
+static uint8_t soil_live_head;
+static uint8_t soil_live_count;
+static K_MUTEX_DEFINE(soil_live_lock);
+
+static void soil_live_push(const uint16_t raw[2])
+{
+	k_mutex_lock(&soil_live_lock, K_FOREVER);
+	soil_live_buf[soil_live_head][0] = raw[0];
+	soil_live_buf[soil_live_head][1] = raw[1];
+	soil_live_head = (soil_live_head + 1) % SOIL_LIVE_SLOTS;
+	if (soil_live_count < SOIL_LIVE_SLOTS) {
+		soil_live_count++;
+	}
+	k_mutex_unlock(&soil_live_lock);
+}
+
+/* Payload (8 octets, little endian) : moyenne des 2 segments (ce que la
+ * calibration utilise), seg1, seg2, nombre d'echantillons dans la fenetre. */
+static ssize_t read_soil_live(struct bt_conn *conn, const struct bt_gatt_attr *attr,
+			      void *buf, uint16_t len, uint16_t offset)
+{
+	uint32_t sum[2] = {0, 0};
+	uint16_t n;
+
+	k_mutex_lock(&soil_live_lock, K_FOREVER);
+	n = soil_live_count;
+	for (int i = 0; i < n; i++) {
+		sum[0] += soil_live_buf[i][0];
+		sum[1] += soil_live_buf[i][1];
+	}
+	k_mutex_unlock(&soil_live_lock);
+
+	uint16_t seg1 = n ? sum[0] / n : 0;
+	uint16_t seg2 = n ? sum[1] / n : 0;
+	uint16_t avg = (uint16_t)(((uint32_t)seg1 + seg2) / 2);
+	uint8_t out[8];
+
+	sys_put_le16(avg, &out[0]);
+	sys_put_le16(seg1, &out[2]);
+	sys_put_le16(seg2, &out[4]);
+	sys_put_le16(n, &out[6]);
+
+	LOG_INF("Lecture sonde live : moy=%u seg1=%u seg2=%u (%u echantillons)",
+		avg, seg1, seg2, n);
+
+	return bt_gatt_attr_read(conn, attr, buf, len, offset, out, sizeof(out));
+}
 
 static ssize_t read_u16(struct bt_conn *conn, const struct bt_gatt_attr *attr,
 			 void *buf, uint16_t len, uint16_t offset)
@@ -160,6 +225,10 @@ BT_GATT_SERVICE_DEFINE(myco_cfg_svc,
 		BT_GATT_CHRC_WRITE_WITHOUT_RESP,
 		BT_GATT_PERM_WRITE,
 		NULL, write_commit, NULL),
+	BT_GATT_CHARACTERISTIC(&soil_live_uuid.uuid,
+		BT_GATT_CHRC_READ,
+		BT_GATT_PERM_READ,
+		read_soil_live, NULL, NULL),
 );
 
 /* Flags + UUID128 dans l'ADV (21 octets), nom dans la scan response (13
@@ -218,12 +287,22 @@ int ble_config_app_run(void)
 	LOG_INF("Config actuelle : sec=%u humide=%u intervalle=%us",
 		staging_cfg.soil_dry, staging_cfg.soil_wet, staging_cfg.report_interval_s);
 
-	/* Heartbeat periodique — comme ble_app.c/zigbee_app.c, utile pour
-	 * confirmer via RTT que le mode config tourne toujours meme sans
-	 * connexion (rien d'autre ne boucle dans ce mode). */
+	/* Echantillonnage continu de la sonde pour la lecture live, + heartbeat
+	 * periodique — comme ble_app.c/zigbee_app.c, utile pour confirmer via
+	 * RTT que le mode config tourne toujours meme sans connexion. */
+	uint32_t ticks = 0;
+
 	while (1) {
-		k_sleep(K_SECONDS(10));
-		LOG_INF("Mode config actif, en attente...");
+		uint16_t raw[2];
+
+		sensors_read_soil(raw);
+		soil_live_push(raw);
+
+		k_msleep(SOIL_LIVE_PERIOD_MS);
+		if (++ticks % (10000 / SOIL_LIVE_PERIOD_MS) == 0) {
+			LOG_INF("Mode config actif, en attente... (sonde seg1=%u seg2=%u)",
+				raw[0], raw[1]);
+		}
 	}
 
 	return 0;
