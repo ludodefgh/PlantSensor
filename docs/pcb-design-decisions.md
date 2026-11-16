@@ -164,6 +164,21 @@ Conséquences, non résolues sur la v1.0.0 déjà commandée chez JLCPCB :
 - Côté positif non anticipé : le cuivre n'est jamais exposé nu au sol humide, donc pas de risque de corrosion galvanique directe sur le peigne — un bénéfice que l'edge plating/conformal coating cherchait à obtenir ailleurs, obtenu ici gratuitement par omission.
 - À trancher empiriquement une fois les cartes reçues (suivi : [issue #24](https://github.com/ludodefgh/PlantSensor/issues/24)) — et à corriger explicitement pour une V2 si le signal se révèle trop faible : soit ouvrir vraiment le masque sur le peigne (`F.Mask` ajouté aux pads), soit refaire le calcul de capacité en intégrant le masque comme diélectrique en série dès le départ.
 
+**Mesures sur carte v1.0.0 et footprint V2 (2026-11-15).** Relevé sonde à l'air, en terre sèche puis en terre fraîchement arrosée (moyenne des 2 segments), lecture de production `soil read` et lecture expérimentale `soil time` (temps de montée au comparateur, cf. `zephyr/src/sensors.c`) :
+
+| Lecture | Air | Terre sèche | Terre humide |
+|---|---|---|---|
+| `soil read` (comptes ADC) | 3687 | 3114 | 1732 |
+| `soil time` (µs, ≈ capacité du nœud) | 6,3 (~29 pF) | 14,8 (~70 pF) | 82,7 (~380 pF) |
+
+Ce que ça tranche :
+- **Le manque de plage constaté venait de la calibration, pas du signal.** Les bornes étaient calées à l'air et sur un mouchoir mouillé (sec=3678, humide=2352) : la terre sèche s'affichait déjà à ~42 % et la terre humide plafonnait à 100 %. Recalé sur la terre : sec=3114, humide=1728.
+- **Le vernis fermé (correction du 2026-08-29) ne tue pas le signal** : ~380 pF en terre humide, du même ordre que le calcul cuivre nu. L'option « ouvrir le masque » est abandonnée — cuivre nu, le sol shunterait le nœud 220 kΩ et le cuivre se corroderait.
+- **La sonde mesure surtout le contact de surface.** Déplacer un peu la sonde et tasser la terre, à humidité constante, a fait passer le segment profond de 13,1 à 19,3 µs (+47 %). Cohérent avec la profondeur de champ de ~1 mm du peigne 0,75/0,75.
+- La terre ne se comporte pas comme un condensateur pur : la tension monte vite puis la charge continue de fuir vers une capacité plus grosse à travers la résistance de la terre (interprétation, pas mesurée directement). Une lecture « charge courte puis maintien en haute impédance » a été essayée et écartée pour cette raison.
+
+**Footprint V2 : `SOIL_PROBE_2SEG_V2`** (`scripts/gen_soil_probe_v2_footprint.py`, bibliothèque seulement — **pas placé sur le PCB**, la v1.0.0 garde le peigne). Par segment, sur les 18 mm de largeur : GND 3 / espace 3 / SENSE 6 / espace 3 / GND 3 mm, même motif sur F.Cu et B.Cu, cuivre sous vernis. Période d'électrodes ~15 mm au lieu de 3 mm, donc profondeur de champ visée ~5 mm (même règle λ/3 que ci-dessus, cible de l'issue #24). SENSE au centre et GND à l'extérieur pour faire écran ; surfaces SENSE et GND égales (174 mm² par segment et par face, contre ~126 mm² par peigne sur une seule face). Mêmes numéros de pads que le symbole actuel (1/3 = SENSE, 2/4 = GND). Sur B.Cu, la bande GND gauche du segment 1 est fendue d'un canal de 0,8 mm prévu pour la piste SENSE du segment 2. **Non validé sur carte** : la capacité en terre humide devrait monter (surface ×2,8 environ), ce qui demandera probablement de baisser R3/R4 ou de passer à `soil time` ; à mesurer sur le premier proto.
+
 ### 2.8 DIP switch — mapping des paires de broches
 
 EM-04-Q (8 broches). Le mapping switch↔broches (1↔8, 2↔7, 3↔6, 4↔5) a été **déduit directement de la géométrie du symbole** récupéré via easyeda2kicad (les broches de chaque paire partagent la même coordonnée X dans le symbole, reliées par le glyphe "switch" dessiné entre elles) — pas une supposition, une lecture directe des données. Confiance haute, mais gardez en tête que c'est déduit, pas confirmé sur le datasheet texte du composant.

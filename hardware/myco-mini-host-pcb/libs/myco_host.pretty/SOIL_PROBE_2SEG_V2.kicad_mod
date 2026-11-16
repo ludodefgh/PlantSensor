@@ -1,0 +1,100 @@
+(footprint "SOIL_PROBE_2SEG_V2"
+    (version 20250114)
+    (generator "myco_host_gen")
+    (generator_version "2.0")
+    (layer "F.Cu")
+    (descr "2-segment capacitive soil moisture probe V2: wide coplanar strips GND 3 / gap 3 / SENSE 6 / gap 3 / GND 3 mm, same pattern on F.Cu and B.Cu, copper under solder mask. Replaces the 0.75mm comb (field depth ~1mm) for ~5mm field depth. See docs/pcb-design-decisions.md")
+    (tags "soil moisture capacitive probe coplanar strips")
+    (property "Reference" "PROBE1"
+        (at 9.000 -3 0)
+        (layer "F.SilkS")
+        (effects (font (size 1 1) (thickness 0.15)))
+    )
+    (property "Value" "SOIL_PROBE_2SEG_V2"
+        (at 9.000 63.000 0)
+        (layer "F.Fab")
+        (effects (font (size 1 1) (thickness 0.15)))
+    )
+    (fp_rect (start -0.2 -0.2) (end 18.200 60.200)
+        (layer "F.CrtYd") (width 0.05) (fill none))
+    (fp_rect (start -0.2 -0.2) (end 18.200 60.200)
+        (layer "B.CrtYd") (width 0.05) (fill none))
+    (fp_line (start 0 0.000) (end 18.000 0.000) (layer "F.SilkS") (width 0.1))
+    (fp_line (start 0 29.000) (end 18.000 29.000) (layer "F.SilkS") (width 0.1))
+    (fp_line (start 0 31.000) (end 18.000 31.000) (layer "F.SilkS") (width 0.1))
+    (fp_line (start 0 60.000) (end 18.000 60.000) (layer "F.SilkS") (width 0.1))
+    (fp_text user "SEG1 (surface) - GND/SENSE/GND, F+B"
+        (at 9.000 14.500 90)
+        (layer "Cmts.User") (effects (font (size 0.8 0.8) (thickness 0.1))))
+    (fp_text user "SEG2 (profondeur) - GND/SENSE/GND, F+B"
+        (at 9.000 45.500 90)
+        (layer "Cmts.User") (effects (font (size 0.8 0.8) (thickness 0.1))))
+    (fp_text user "B.Cu: canal piste SENSE SEG2"
+        (at 1.500 14.500 90)
+        (layer "Cmts.User") (effects (font (size 0.5 0.5) (thickness 0.08))))
+    (pad "2" smd rect
+        (at 1.500 14.500)
+        (size 3.000 29.000)
+        (layers "F.Cu")
+    )
+    (pad "1" smd rect
+        (at 9.000 14.500)
+        (size 6.000 29.000)
+        (layers "F.Cu")
+    )
+    (pad "2" smd rect
+        (at 16.500 14.500)
+        (size 3.000 29.000)
+        (layers "F.Cu")
+    )
+    (pad "4" smd rect
+        (at 1.500 45.500)
+        (size 3.000 29.000)
+        (layers "F.Cu")
+    )
+    (pad "3" smd rect
+        (at 9.000 45.500)
+        (size 6.000 29.000)
+        (layers "F.Cu")
+    )
+    (pad "4" smd rect
+        (at 16.500 45.500)
+        (size 3.000 29.000)
+        (layers "F.Cu")
+    )
+    (pad "2" smd rect
+        (at 0.550 14.500)
+        (size 1.100 29.000)
+        (layers "B.Cu")
+    )
+    (pad "2" smd rect
+        (at 2.450 14.500)
+        (size 1.100 29.000)
+        (layers "B.Cu")
+    )
+    (pad "1" smd rect
+        (at 9.000 14.500)
+        (size 6.000 29.000)
+        (layers "B.Cu")
+    )
+    (pad "2" smd rect
+        (at 16.500 14.500)
+        (size 3.000 29.000)
+        (layers "B.Cu")
+    )
+    (pad "4" smd rect
+        (at 1.500 45.500)
+        (size 3.000 29.000)
+        (layers "B.Cu")
+    )
+    (pad "3" smd rect
+        (at 9.000 45.500)
+        (size 6.000 29.000)
+        (layers "B.Cu")
+    )
+    (pad "4" smd rect
+        (at 16.500 45.500)
+        (size 3.000 29.000)
+        (layers "B.Cu")
+    )
+)
