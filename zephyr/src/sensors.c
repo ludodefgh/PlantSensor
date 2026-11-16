@@ -407,10 +407,148 @@ static int cmd_soil_charge(const struct shell *sh, size_t argc, char **argv)
 	return 0;
 }
 
+/* ── Lecture expérimentale de la sonde (dev, shell uniquement) ────────
+ * `soil time` : temps de montée du nœud RC jusqu'à 62,5 % de VDD (≈ 1 τ),
+ * mesuré au comparateur COMP (rapide, seuil ratiométrique VDD×40/64) et au
+ * compteur de cycles CPU (DWT). Sortie en 0,1 µs, proportionnelle à la
+ * capacité du nœud. Sens INVERSE de la lecture ADC : sec = petit, humide =
+ * grand. N'affecte ni le chemin de production ni la calibration.
+ *
+ * Relevé du 2026-11-15 (moyenne des 2 segments, air / terre sèche / terre
+ * humide) : `soil read` 3687 / 3114 / 1732 ; `soil time` 6,3 / 14,8 / 82,7 µs.
+ * La lecture ADC sépare donc déjà bien sec et humide ; `soil time` a paru
+ * moins sensible au tassage de la terre (une seule observation). Une variante
+ * "charge courte puis maintien en haute impédance" a été essayée et écartée :
+ * presque tout son signal part entre l'air et la terre sèche. */
+#include <cmsis_core.h>
+#include <hal/nrf_comp.h>
+#include <hal/nrf_gpio.h>
+
+#define SOIL_PORT_NO         1    /* sonde + drive sur le port 1 (cf. overlay) */
+#define SOIL_TIME_TH_UP      39   /* VUP   = VDD × 40/64 = 62,5 % → t ≈ 0,98 τ */
+#define SOIL_TIME_TH_DOWN    31   /* VDOWN = VDD × 32/64 (hystérésis, inutilisée ici) */
+#define SOIL_TIME_TIMEOUT_US 2000 /* ≈ 9 nF avec 220 kΩ — au-delà : 0xFFFF */
+#define SOIL_COMP_READY_US   1000
+
+/* Broche analogique de chaque segment (P1.07 = AIN3, P1.04 = AIN0). */
+static const uint8_t soil_seg_pin[2] = {7, 4};
+
+static uint32_t cyc_per_us;
+
+/* Active le compteur de cycles DWT et l'étalonne contre k_busy_wait (horloge
+ * système), pour ne pas dépendre de la fréquence CPU supposée. */
+static int cyc_init(void)
+{
+	if (cyc_per_us) {
+		return 0;
+	}
+
+	DCB->DEMCR |= DCB_DEMCR_TRCENA_Msk;
+	if (DWT->CTRL & DWT_CTRL_NOCYCCNT_Msk) {
+		return -ENOTSUP;
+	}
+	DWT->CYCCNT = 0;
+	DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+
+	unsigned int key = irq_lock();
+	uint32_t c0 = DWT->CYCCNT;
+
+	k_busy_wait(500);
+	uint32_t c1 = DWT->CYCCNT;
+
+	irq_unlock(key);
+
+	cyc_per_us = (c1 - c0 + 250) / 500;
+	return cyc_per_us ? 0 : -EIO;
+}
+
+static uint16_t median_u16(uint16_t *s)
+{
+	qsort(s, SOIL_SAMPLES, sizeof(s[0]), cmp_u16);
+	return (uint16_t)(((uint32_t)s[SOIL_SAMPLES / 2 - 1] + s[SOIL_SAMPLES / 2]) / 2);
+}
+
+/* Temps de montée du nœud RC jusqu'au seuil, en 0,1 µs (médiane). */
+static uint16_t soil_time_segment(uint8_t seg_pin)
+{
+	const uint32_t drive = NRF_PIN_PORT_TO_PIN_NUMBER(soil_drive.pin, SOIL_PORT_NO);
+	const uint32_t timeout = SOIL_TIME_TIMEOUT_US * cyc_per_us;
+	uint16_t s[SOIL_SAMPLES];
+
+	NRF_COMP->PSEL = (SOIL_PORT_NO << COMP_PSEL_PORT_Pos) |
+			 ((uint32_t)seg_pin << COMP_PSEL_PIN_Pos);
+	nrf_comp_ref_set(NRF_COMP, NRF_COMP_REF_VDD);
+	nrf_comp_th_set(NRF_COMP, (nrf_comp_th_t){.th_down = SOIL_TIME_TH_DOWN,
+						  .th_up = SOIL_TIME_TH_UP});
+	nrf_comp_main_mode_set(NRF_COMP, NRF_COMP_MAIN_MODE_SE);
+	nrf_comp_speed_mode_set(NRF_COMP, NRF_COMP_SP_MODE_HIGH);
+	nrf_comp_enable(NRF_COMP);
+	nrf_comp_event_clear(NRF_COMP, NRF_COMP_EVENT_READY);
+	nrf_comp_task_trigger(NRF_COMP, NRF_COMP_TASK_START);
+	for (int i = 0; i < SOIL_COMP_READY_US &&
+			!nrf_comp_event_check(NRF_COMP, NRF_COMP_EVENT_READY); i++) {
+		k_busy_wait(1);
+	}
+
+	for (int i = 0; i < SOIL_SAMPLES; i++) {
+		/* Nœud déchargé (drive bas depuis ≥ SOIL_DISCHARGE_US). IRQ masquées
+		 * le temps d'une montée : la boucle d'attente reste régulière. */
+		nrf_comp_event_clear(NRF_COMP, NRF_COMP_EVENT_UP);
+
+		unsigned int key = irq_lock();
+		uint32_t t0 = DWT->CYCCNT;
+		uint32_t dt;
+
+		nrf_gpio_pin_set(drive);
+		do {
+			dt = DWT->CYCCNT - t0;
+		} while (!nrf_comp_event_check(NRF_COMP, NRF_COMP_EVENT_UP) && dt < timeout);
+		irq_unlock(key);
+
+		nrf_gpio_pin_clear(drive);               /* décharge active */
+		k_busy_wait(SOIL_DISCHARGE_US);
+
+		uint32_t tenths = (dt >= timeout) ? UINT16_MAX : (dt * 10U) / cyc_per_us;
+
+		s[i] = (uint16_t)MIN(tenths, UINT16_MAX);
+	}
+
+	nrf_comp_task_trigger(NRF_COMP, NRF_COMP_TASK_STOP);
+	nrf_comp_disable(NRF_COMP);
+
+	return median_u16(s);
+}
+
+static int cmd_soil_time(const struct shell *sh, size_t argc, char **argv)
+{
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
+	uint16_t t[2];
+	int rc = cyc_init();
+
+	if (rc) {
+		shell_error(sh, "Compteur de cycles DWT indisponible (%d)", rc);
+		return rc;
+	}
+
+	k_mutex_lock(&soil_lock, K_FOREVER);
+	t[0] = soil_time_segment(soil_seg_pin[0]);
+	t[1] = soil_time_segment(soil_seg_pin[1]);
+	k_mutex_unlock(&soil_lock);
+
+	/* t = R·C·ln(64/24) avec R = 220 kΩ → C[pF] ≈ t[0,1 µs] × 0,463.
+	 * Capacité totale du nœud : sonde + piste + broche. */
+	shell_print(sh, "seg1=%u seg2=%u avg=%u (x0.1us)  ~C: %u / %u pF%s", t[0], t[1],
+		    (t[0] + t[1]) / 2, (t[0] * 463U) / 1000U, (t[1] * 463U) / 1000U,
+		    (t[0] == UINT16_MAX || t[1] == UINT16_MAX) ? "  [timeout]" : "");
+	return 0;
+}
+
 SHELL_STATIC_SUBCMD_SET_CREATE(soil_cmds,
 	SHELL_CMD(read, NULL, "Lit la sonde au point de charge courant", cmd_soil_read),
 	SHELL_CMD(sweep, NULL, "Balaie le point de charge 5..60 us", cmd_soil_sweep),
 	SHELL_CMD(charge, NULL, "soil charge [us] : lit/regle le point de charge", cmd_soil_charge),
+	SHELL_CMD(time, NULL, "Temps de montee au seuil COMP (x0.1us, ~C en pF)", cmd_soil_time),
 	SHELL_SUBCMD_SET_END);
 
 SHELL_CMD_REGISTER(soil, &soil_cmds, "Sonde sol : lecture / calage du point de charge", NULL);
