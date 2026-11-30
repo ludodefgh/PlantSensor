@@ -4146,7 +4146,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 132.08) (xy 43.18 132.08)
+			(xy 60.96 152.4) (xy 43.18 152.4)
 		)
 		(stroke
 			(width 0)
@@ -4154,8 +4154,8 @@
 		)
 		(uuid "663f8f1c-443f-47a7-91e0-0543f9822e58")
 	)
-	(label "P1_09_HF1"
-		(at 43.18 132.08 0)
+	(label "P1_02_HF1"
+		(at 43.18 152.4 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4204,7 +4204,7 @@
 		)
 		(uuid "676cd7b0-9a38-42c3-8f1b-345a7a983f0a")
 	)
-	(label "P1_09_HF1"
+	(label "P1_02_HF1"
 		(at 388.62 180.34 0)
 		(effects
 			(font
@@ -5408,7 +5408,7 @@
 		(uuid "24b750f9-790b-4185-b40a-317f901cfbfa")
 	)
 	(no_connect
-		(at 60.96 152.4)
+		(at 60.96 132.08)
 		(uuid "36b16fcf-d6cc-4222-ae50-36e916c561f8")
 	)
 	(no_connect
