@@ -759,6 +759,194 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:D"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "D"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Device" "D"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "D_0_1"
+				(polyline
+					(pts
+						(xy -1.27 1.27) (xy -1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:L"
 			(pin_numbers
 				(hide yes)
@@ -3956,6 +4144,989 @@
 			(embedded_fonts no)
 		)
 	)
+	(wire
+		(pts
+			(xy 60.96 132.08) (xy 43.18 132.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "663f8f1c-443f-47a7-91e0-0543f9822e58")
+	)
+	(label "P1_09_HF1"
+		(at 43.18 132.08 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "cc0916a0-ae9a-428f-96ae-3f84404facfa")
+	)
+	(wire
+		(pts
+			(xy 60.96 160.02) (xy 43.18 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0433a021-0940-499d-8ab7-37344bc2a7e2")
+	)
+	(label "P1_05_HF2"
+		(at 43.18 160.02 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e1191ff5-8862-4c83-a4cf-5f612d83765f")
+	)
+	(wire
+		(pts
+			(xy 60.96 162.56) (xy 43.18 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c96a8693-737c-4d43-8b40-098120374957")
+	)
+	(label "P1_06_SOIL_DET"
+		(at 43.18 162.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "676cd7b0-9a38-42c3-8f1b-345a7a983f0a")
+	)
+	(label "P1_09_HF1"
+		(at 388.62 180.34 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fba9be74-a15a-4efc-966e-5dedd417a38c")
+	)
+	(wire
+		(pts
+			(xy 388.62 180.34) (xy 403.86 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c1319826-5de0-46d3-bbf8-7018ad608ebd")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 407.67 180.34 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "538acb30-d516-4f4f-b848-b266a8619b49")
+		(property "Reference" "R15"
+			(at 407.67 174.752 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 407.67 177.038 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 407.67 180.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 407.67 180.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 407.67 180.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "HF drive series resistor, segment 1: square wave (few MHz) from the GPIO into the probe node. Starting value (simulated: 470R at 4 MHz spans the comb range 30-380 pF; drop the PWM to 1-2 MHz for the wet end of the larger V2 probe), tune on the bench. Use extra drive on the GPIO. GPIO left high-Z during the slow RC reading. See decision log 2.20"
+			(at 407.67 180.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "abac67b7-3a5f-4afe-bf63-b4501ba1cbac")
+		)
+		(pin "2"
+			(uuid "5a952dc0-59e5-4401-b483-337dafdcaf28")
+		)
+		(instances
+			(project "myco-mini-host-pcb"
+				(path "/b1969cb4-f84b-4d7e-8508-ab863aa656b2"
+					(reference "R15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 411.48 180.34) (xy 416.56 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3089f896-73cb-44d4-8a7d-8b53d82e7168")
+	)
+	(wire
+		(pts
+			(xy 416.56 180.34) (xy 421.64 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "47bd6ded-c7b8-4514-86ae-8d0a9abec595")
+	)
+	(junction
+		(at 416.56 180.34)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b91f5619-96d3-421c-b071-6a6408006205")
+	)
+	(wire
+		(pts
+			(xy 416.56 180.34) (xy 416.56 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "51ea5776-2c6a-4ef6-a3e2-764e3521dbbd")
+	)
+	(label "P1_07_SOIL_ADC1"
+		(at 416.56 175.26 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f1d4f915-fcb1-4159-bec2-0efa60ebf7f0")
+	)
+	(symbol
+		(lib_id "Device:D")
+		(at 425.45 180.34 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e99a6bb7-62e5-474e-96c6-66dc9482a9e8")
+		(property "Reference" "D2"
+			(at 425.45 183.134 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1N4148W"
+			(at 425.45 185.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 425.45 180.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 425.45 180.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 425.45 180.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Peak detector diode, segment 1 (anode = probe node, cathode = shared DET node). Low junction capacitance matters: it loads the probe node during the slow RC reading. See decision log 2.20"
+			(at 425.45 180.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b5105006-fbc8-4553-be25-1debb7fa1bc3")
+		)
+		(pin "2"
+			(uuid "9e28d205-7114-41b6-8317-f89cc1e76cbe")
+		)
+		(instances
+			(project "myco-mini-host-pcb"
+				(path "/b1969cb4-f84b-4d7e-8508-ab863aa656b2"
+					(reference "D2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 429.26 180.34) (xy 436.88 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5710ec22-8047-4182-9b92-2533084b0bad")
+	)
+	(label "P1_05_HF2"
+		(at 388.62 198.12 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d5c99683-7945-482a-8fba-f9f53f1f3cd8")
+	)
+	(wire
+		(pts
+			(xy 388.62 198.12) (xy 403.86 198.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "08a8da05-e179-423a-80e5-2dd0236bd2ac")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 407.67 198.12 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d7c8d4b4-2150-4f96-9601-30e24fe60585")
+		(property "Reference" "R16"
+			(at 407.67 192.532 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 407.67 194.818 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 407.67 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 407.67 198.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 407.67 198.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "HF drive series resistor, segment 2: square wave (few MHz) from the GPIO into the probe node. Starting value (simulated: 470R at 4 MHz spans the comb range 30-380 pF; drop the PWM to 1-2 MHz for the wet end of the larger V2 probe), tune on the bench. Use extra drive on the GPIO. GPIO left high-Z during the slow RC reading. See decision log 2.20"
+			(at 407.67 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7e2ceac8-243a-4ba0-9719-3e267c95613d")
+		)
+		(pin "2"
+			(uuid "1ad664b8-9694-474f-891f-28c673467c50")
+		)
+		(instances
+			(project "myco-mini-host-pcb"
+				(path "/b1969cb4-f84b-4d7e-8508-ab863aa656b2"
+					(reference "R16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 411.48 198.12) (xy 416.56 198.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "422d1804-ef22-4951-a59c-973888f31623")
+	)
+	(wire
+		(pts
+			(xy 416.56 198.12) (xy 421.64 198.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e6c70966-3f2e-49df-8e95-2950e9d76751")
+	)
+	(junction
+		(at 416.56 198.12)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c82d8890-5262-4a01-b279-c11371bf9fab")
+	)
+	(wire
+		(pts
+			(xy 416.56 198.12) (xy 416.56 193.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "84c1cbc7-3468-4e77-acd2-b0cd8cd79603")
+	)
+	(label "P1_04_SOIL_ADC2"
+		(at 416.56 193.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2017630a-1cb2-4dbc-9cc9-fe62630055aa")
+	)
+	(symbol
+		(lib_id "Device:D")
+		(at 425.45 198.12 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4e014661-d4f3-49eb-9710-62aeb4f1854f")
+		(property "Reference" "D3"
+			(at 425.45 200.914 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1N4148W"
+			(at 425.45 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 425.45 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 425.45 198.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 425.45 198.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Peak detector diode, segment 2 (anode = probe node, cathode = shared DET node). Low junction capacitance matters: it loads the probe node during the slow RC reading. See decision log 2.20"
+			(at 425.45 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "effbcbb7-5bce-4bf5-b762-6d5be793dc81")
+		)
+		(pin "2"
+			(uuid "5efb7b77-0c9e-42b5-b340-ea8f34d3ace2")
+		)
+		(instances
+			(project "myco-mini-host-pcb"
+				(path "/b1969cb4-f84b-4d7e-8508-ab863aa656b2"
+					(reference "D3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 429.26 198.12) (xy 436.88 198.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bd8ae2f9-03b2-4e6d-b83b-80a3b0ae4764")
+	)
+	(wire
+		(pts
+			(xy 436.88 180.34) (xy 436.88 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "900fcb82-dc8e-4990-a6ba-f49ae3a2aab8")
+	)
+	(wire
+		(pts
+			(xy 436.88 189.23) (xy 436.88 198.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "20cdc1bf-ffbb-45c5-8eb8-dd677c9c9a56")
+	)
+	(junction
+		(at 436.88 189.23)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5ddb3148-9a36-419b-a35b-24f4a7508244")
+	)
+	(junction
+		(at 436.88 180.34)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "93bbd085-f057-46d9-96bf-56f585d3adef")
+	)
+	(wire
+		(pts
+			(xy 436.88 180.34) (xy 436.88 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ecdbbf55-0879-4f6b-8fd0-095d7fc0b26d")
+	)
+	(label "P1_06_SOIL_DET"
+		(at 436.88 175.26 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "470d342f-c872-4879-ab96-76d5d4db916d")
+	)
+	(wire
+		(pts
+			(xy 436.88 189.23) (xy 443.23 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1671b91c-0394-49d5-b09c-34ab101ab21a")
+	)
+	(wire
+		(pts
+			(xy 443.23 189.23) (xy 455.93 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "949085f0-84e0-413d-b35b-3fd1cc6f7e4c")
+	)
+	(junction
+		(at 443.23 189.23)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "531d4e40-47b0-4a2c-8488-958b2a6ff588")
+	)
+	(wire
+		(pts
+			(xy 443.23 189.23) (xy 443.23 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a66c8c25-b69c-4ffa-a915-48b129d7149a")
+	)
+	(wire
+		(pts
+			(xy 455.93 189.23) (xy 455.93 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "152a1fa3-57a9-4eca-baf1-e057b8c3ea74")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 443.23 195.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9e6d5602-cb9d-4b84-b173-285fcefc6330")
+		(property "Reference" "C11"
+			(at 448.31 194.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1nF"
+			(at 448.31 196.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 443.23 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 443.23 195.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 443.23 195.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Peak detector hold capacitor (shared by both segments). Firmware resets it by driving P1.06 low, and parks P1.06 high during the slow RC reading so D2/D3 stay reverse-biased. See decision log 2.20"
+			(at 443.23 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "08b9d4b2-08e3-4aca-bbf5-4e1198b53910")
+		)
+		(pin "2"
+			(uuid "18cf8e35-2f61-422a-9e6b-ca967f149d9c")
+		)
+		(instances
+			(project "myco-mini-host-pcb"
+				(path "/b1969cb4-f84b-4d7e-8508-ab863aa656b2"
+					(reference "C11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 455.93 195.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "21903c20-4690-4928-ae65-c5660d90af26")
+		(property "Reference" "R17"
+			(at 458.724 194.818 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1M"
+			(at 459.74 197.358 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 455.93 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 455.93 195.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 455.93 195.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Peak detector bleed resistor. See decision log 2.20"
+			(at 455.93 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "40d1f733-089f-4051-bec9-1ec846e02c12")
+		)
+		(pin "2"
+			(uuid "9b2dcc69-3913-453a-a759-af7f19d1f540")
+		)
+		(instances
+			(project "myco-mini-host-pcb"
+				(path "/b1969cb4-f84b-4d7e-8508-ab863aa656b2"
+					(reference "R17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 443.23 199.39) (xy 443.23 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "840dbdae-33d2-4561-9682-fcb59dd2444c")
+	)
+	(wire
+		(pts
+			(xy 455.93 199.39) (xy 455.93 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4a9d316-e525-4af3-a4b8-34edd2e6a34b")
+	)
+	(wire
+		(pts
+			(xy 443.23 203.2) (xy 449.58 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "68b50a2c-879d-4f5d-a26e-2b220968c5e4")
+	)
+	(wire
+		(pts
+			(xy 449.58 203.2) (xy 455.93 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a714a618-fd34-4a9f-a2c1-624a24400626")
+	)
+	(junction
+		(at 449.58 203.2)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "bd4e3092-bf76-4fb9-8807-2170d639210e")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 449.58 203.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8c9155e4-e709-4bed-aa7d-d91f7d6ff676")
+		(property "Reference" "#PWR32"
+			(at 449.58 209.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 449.58 207.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 449.58 203.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 449.58 203.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 449.58 203.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3374d180-6972-4b95-813e-751bb98e2030")
+		)
+		(instances
+			(project "myco-mini-host-pcb"
+				(path "/b1969cb4-f84b-4d7e-8508-ab863aa656b2"
+					(reference "#PWR32")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(rectangle
+		(start 383.54 168.91)
+		(end 467.36 212.09)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "cf3752e6-6f17-4f3a-a60e-eb4ae8231f88")
+	)
+	(text "Soil probe HF drive + peak detector (proto V2)"
+		(exclude_from_sim no)
+		(at 410.21 166.878 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "cb7902e3-81ac-40cc-937a-d6d2bc0076f8")
+	)
 	(rectangle
 		(start 17.78 17.78)
 		(end 82.55 46.99)
@@ -4225,16 +5396,8 @@
 		(uuid "e26b92c4-b1c3-4c4e-8cc2-88b2143d094f")
 	)
 	(no_connect
-		(at 60.96 160.02)
-		(uuid "0c7b26eb-b97f-482d-ac6d-d8e58299cb08")
-	)
-	(no_connect
 		(at 92.71 152.4)
 		(uuid "0cdb0dc7-4081-4de2-b188-47b5fc61585a")
-	)
-	(no_connect
-		(at 60.96 132.08)
-		(uuid "169cfd98-6ed5-4237-b379-ce3d755a82dc")
 	)
 	(no_connect
 		(at 313.69 39.37)
@@ -4283,10 +5446,6 @@
 	(no_connect
 		(at 92.71 134.62)
 		(uuid "bf7520e6-eabc-40ca-839b-bea978954e27")
-	)
-	(no_connect
-		(at 60.96 162.56)
-		(uuid "d5e5052e-98f6-43ea-bb5c-c967d1b51bc1")
 	)
 	(no_connect
 		(at 92.71 139.7)

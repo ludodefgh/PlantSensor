@@ -179,6 +179,27 @@ Ce que ça tranche :
 
 **Footprint V2 : `SOIL_PROBE_2SEG_V2`** (`scripts/gen_soil_probe_v2_footprint.py`, bibliothèque seulement — **pas placé sur le PCB**, la v1.0.0 garde le peigne). Par segment, sur les 18 mm de largeur : GND 3 / espace 3 / SENSE 6 / espace 3 / GND 3 mm, même motif sur F.Cu et B.Cu, cuivre sous vernis. Période d'électrodes ~15 mm au lieu de 3 mm, donc profondeur de champ visée ~5 mm (même règle λ/3 que ci-dessus, cible de l'issue #24). SENSE au centre et GND à l'extérieur pour faire écran ; surfaces SENSE et GND égales (174 mm² par segment et par face, contre ~126 mm² par peigne sur une seule face). Mêmes numéros de pads que le symbole actuel (1/3 = SENSE, 2/4 = GND). Sur B.Cu, la bande GND gauche du segment 1 est fendue d'un canal de 0,8 mm prévu pour la piste SENSE du segment 2. **Non validé sur carte** : la capacité en terre humide devrait monter (surface ×2,8 environ), ce qui demandera probablement de baisser R3/R4 ou de passer à `soil time` ; à mesurer sur le premier proto.
 
+**Note de dimensionnement R3/R4 pour le footprint V2 (2026-11-15, calcul seul, rien de mesuré).** Hypothèse : en terre humide la sonde lit la capacité du vernis en série à travers la terre, donc la capacité suit la surface d'électrodes en série (peigne actuel ≈ 63 mm², V2 ≈ 168 mm² pour le segment 1 et 174 mm² pour le segment 2, soit ×2,65 à ×2,75). En retirant ~20 pF de parasites (piste + broche) des valeurs mesurées :
+
+| | Peigne actuel (mesuré) | V2 (estimé) |
+|---|---|---|
+| Terre humide, segment 1 | 278 pF | ~730 pF |
+| Terre humide, moyenne | 380 pF | ~1 000 pF |
+| Terre humide, segment 2 | 487 pF | ~1 300 pF |
+
+Avec la lecture de production (`soil read`), l'échantillon tombe ~55 µs après le début de charge (recalculé depuis le point humide mesuré : 53 µs). Fraction de la pleine échelle lue à cet instant, modèle RC simple :
+
+| R3/R4 | 730 pF | 1 000 pF | 1 300 pF | 5τ à 1,3 nF | Courant GPIO |
+|---|---|---|---|---|---|
+| 220 kΩ (actuel) | 0,28 | 0,22 | 0,17 | 1 430 µs | 30 µA |
+| 150 kΩ | 0,39 | 0,31 | 0,25 | 975 µs | 44 µA |
+| **100 kΩ** | **0,52** | **0,42** | **0,34** | **650 µs** | **66 µA** |
+| 82 kΩ | 0,59 | 0,49 | 0,40 | 533 µs | 80 µA |
+
+**Valeur de départ recommandée : R3 = R4 = 100 kΩ**, avec `SOIL_DISCHARGE_US` porté de 600 à 1 000 µs. Raisons : la terre humide retombe vers 0,42 de l'échelle, proche des 0,47 mesurés aujourd'hui avec le peigne (1732/3687), donc même comportement et même calibration en ordre de grandeur ; la décharge complète (5τ) reste sous la milliseconde ; un nœud à plus basse impédance est plus robuste au bruit radio (même argument qu'en §2.6). Garder 220 kΩ resterait lisible (humide vers 0,2) et donnerait même un peu plus d'écart sec/humide dans le modèle RC simple, mais la décharge de 600 µs deviendrait trop courte (1,4 ms nécessaires) et le côté humide serait plus comprimé.
+
+Limites de ce calcul : (1) le modèle RC simple prédit mal la terre sèche — mesuré 0,85 de l'échelle là où il annonce 0,98 pour 70 pF, à cause de la charge lente à travers la terre — donc l'écart sec/humide réel du V2 ne se calcule pas, il se mesure ; (2) le facteur de surface suppose le même vernis et le même contact sur les deux faces. Avec `soil time` à la place, la valeur de R importe peu (le temps reste proportionnel à C) ; à 100 kΩ l'air tomberait vers 2,5 µs, soit 25 pas de 0,1 µs — augmenter alors la résolution de sortie, le compteur de cycles la permet.
+
 ### 2.8 DIP switch — mapping des paires de broches
 
 EM-04-Q (8 broches). Le mapping switch↔broches (1↔8, 2↔7, 3↔6, 4↔5) a été **déduit directement de la géométrie du symbole** récupéré via easyeda2kicad (les broches de chaque paire partagent la même coordonnée X dans le symbole, reliées par le glyphe "switch" dessiné entre elles) — pas une supposition, une lecture directe des données. Confiance haute, mais gardez en tête que c'est déduit, pas confirmé sur le datasheet texte du composant.
@@ -380,6 +401,58 @@ Deux retours reçus lors de la review publique du projet (renders exportés en �
 **Non traité pour l'instant :** l'élargissement des pistes 0.2mm — à vérifier si la densité du peigne laisse de la place.
 
 ---
+
+### 2.20 Sonde sol — attaque haute fréquence + détecteur de crête, en plus de la lecture RC (2026-11-15)
+
+**Pourquoi.** Les mesures du 2026-11-15 (§2.7) montrent que la lecture RC actuelle travaille avec des temps de 10 à 100 µs, soit l'équivalent d'une dizaine de kHz. À cette vitesse la terre humide conduit : la sonde lit surtout la capacité du vernis là où la terre touche la carte, donc le contact de surface et la salinité autant que l'eau. Au-dessus de quelques MHz les ions ne suivent plus et c'est la permittivité de la terre (donc l'eau en volume) qui domine — c'est ce que font les sondes du commerce (555 vers 1 MHz, sondes de recherche vers 70 MHz ; connaissances générales, non re-sourcé). Objectif du bloc : pouvoir comparer les deux lectures **sur la même sonde, sans jumper**, sur le prochain proto.
+
+**Principe : une broche par résistance.** Une broche du nRF en haute impédance équivaut à un fil débranché ; le firmware choisit donc la lecture en pilotant une broche et en laissant flotter les autres. Pas de potentiomètre numérique : capacité de curseur de plusieurs dizaines de pF (la sonde à l'air en fait 30), bande passante de l'ordre de 100 kHz pour un modèle 100 kΩ, tolérance ±20 % (ordres de grandeur de mémoire).
+
+**Ajouts au schéma** (bloc « Soil probe HF drive + peak detector », à droite du bloc sonde ; rien d'existant n'a bougé — vérifié par diff d'UUID : seuls 3 marqueurs « non connecté » de J1 ont disparu) :
+
+| Élément | Valeur | Rôle |
+|---|---|---|
+| R15 | 470 Ω | `P1_09_HF1` (J1 p2) → nœud du segment 1 (`P1_07_SOIL_ADC1`) |
+| R16 | 470 Ω | `P1_05_HF2` (J1 p13) → nœud du segment 2 (`P1_04_SOIL_ADC2`) |
+| D2, D3 | 1N4148W (SOD-123) | anode sur le nœud de chaque segment, cathodes communes sur `P1_06_SOIL_DET` |
+| C11 | 1 nF | condensateur de maintien du détecteur, vers GND |
+| R17 | 1 MΩ | fuite du détecteur, vers GND |
+
+`P1_06_SOIL_DET` va sur J1 p14 = P1.06 = AIN2 (entrée SAADC, cf. §3.3). R3/R4 et la lecture RC existante ne changent pas.
+
+**Modes (firmware, à écrire) :**
+- *Lecture RC actuelle (`soil read` / `soil time`)* : `HF1`/`HF2` en haute impédance, **`SOIL_DET` piloté à l'état haut** → D2/D3 restent bloquées et ne chargent pas le nœud.
+- *Lecture HF du segment 1* : `SOIL_DET` brièvement à l'état bas (vide C11) puis en entrée analogique ; signal carré sur `HF1` ; `HF2` à l'état bas (segment 2 tenu à la masse à travers R16) ; `P1_08_SOIL_SW` en haute impédance ; lecture SAADC de `SOIL_DET` après stabilisation (τ = R17·C11 = 1 ms). Segment 2 : symétrique.
+
+Deux broches HF séparées et non une seule : avec une broche commune, R15+R16 relieraient en permanence les deux segments par ~1 kΩ et la lecture RC ne les distinguerait plus.
+
+**Ce qui a été vérifié (2026-11-15) :**
+- *Fréquence maximale du signal carré* — datasheet nRF54L15 v1.0, chapitre PWM : horloge PWM 16 MHz, `COUNTERTOP` dans [3..32767]. Donc **5,33 MHz au maximum (rapport cyclique 1/3 ou 2/3) et 4 MHz à 50 %**. Mon estimation initiale de 8 MHz était fausse. PWM20 sort bien sur le port 1 (le DK Nordic l'utilise sur P1.10).
+- *Courant de broche* — même datasheet §11.5.1 : 4-5 mA garantis en *high drive*, 14-16 mA en *extra drive*, 15 mA soutenus recommandés au total. 470 Ω donne 7 mA de crête : à piloter en *extra drive*. C'est ce qui interdit de descendre vers 100 Ω, valeur qui centrerait pourtant mieux la réponse sur ~1 nF.
+- *Charge ajoutée à la lecture RC* — capacité de pad 1 pF (5 pF pour les pads NFC, d'où le choix de ne pas les utiliser) ; 1N4148W : 2 pF max chez Diodes Inc., 4 pF chez plusieurs autres fabricants, trr 4 ns partout. Total ajouté au nœud : **environ 3 à 5 pF**, pour ~29 pF mesurés à l'air aujourd'hui. À prendre chez un fabricant à 2 pF si possible.
+- *Valeurs* — simulation numérique du détecteur (modèle de diode 1N4148, Cj 4 pF ; pas de SPICE installé, intégration directe). Tension sur `SOIL_DET` en comptes ADC (pleine échelle 3,6 V) selon la capacité totale du nœud :
+
+| Capacité du nœud | 30 pF | 70 pF | 150 pF | 380 pF | 700 pF | 1 000 pF | 1 300 pF |
+|---|---|---|---|---|---|---|---|
+| 1 kΩ, 4 MHz | 3132 | 2622 | 2085 | 1720 | 1618 | 1587 | 1574 |
+| **470 Ω, 4 MHz** | 3292 | 3127 | 2642 | 1999 | 1760 | 1678 | 1636 |
+| 470 Ω, 2 MHz | 3323 | 3285 | 3112 | 2466 | 2046 | 1876 | 1783 |
+| 470 Ω, 1 MHz | 3334 | 3321 | 3282 | 2995 | 2537 | 2262 | 2091 |
+
+Lecture : **1 kΩ, ma valeur de départ, écrase le côté humide** (146 comptes entre 380 pF et 1,3 nF) → remplacé par 470 Ω. À 470 Ω et 4 MHz, la plage du peigne actuel (30 → 380 pF) occupe ~1 300 comptes. Pour la sonde V2 (jusqu'à ~1,3 nF estimés), le côté humide reste comprimé à 4 MHz ; baisser la fréquence à 1-2 MHz le rouvre, au prix d'être moins « haute fréquence ». **La grande surface du footprint V2 et la lecture HF tirent donc en sens opposés** — c'est précisément ce que le proto doit départager.
+
+**Ce qui n'est PAS vérifié et ne peut l'être que sur carte :** la capacité réellement vue à 4 MHz (les 30-1 300 pF du tableau viennent de la lecture lente ; si la terre cesse de conduire à cette fréquence, les valeurs seront plus basses — c'est le but), le bruit du détecteur radio active, et le gain réel en sensibilité au contact.
+
+**Reste à faire avant commande :** placement/routage du bloc (utilisateur), ajout de R15-R17/C11/D2/D3 au BOM avec références LCSC vérifiées, firmware (PWM20 sur P1.09/P1.05, séquence `SOIL_DET`). Suivi : [issue #26](https://github.com/ludodefgh/PlantSensor/issues/26).
+
+**Mise à jour (2026-11-29) — géométrie du proto de comparaison tranchée par l'utilisateur.** Abandon de la séparation surface/profondeur (haut/bas) : **une seule zone sur toute la hauteur de la sonde, une géométrie par face**. Footprint `SOIL_PROBE_AB_TEST` (`scripts/gen_soil_probe_ab_footprint.py`) : face avant = peigne 0,75/0,75 mm identique à la v1.0.0 (pads 1/2, voie `P1_07_SOIL_ADC1`), face arrière = bandes GND 3 / espace 3 / SENSE 6 / espace 3 / GND 3 mm (pads 3/4, voie `P1_04_SOIL_ADC2`). Mêmes numéros de pads que le symbole actuel : **aucun changement de schéma**. Le peigne garde exactement la géométrie de la v1.0.0, donc les mesures du 2026-11-15 restent une référence directe. Le footprint `SOIL_PROBE_2SEG_V2` (bandes sur deux segments et deux faces) est conservé dans la bibliothèque mais n'est plus la cible.
+
+- **Lame réduite à 20 mm de large** (demande utilisateur, contre ~26,6 mm sur la v1.0.0 : x 64,6 → 91,25) : le footprint fait 18 mm de large, il reste 1 mm de chaque côté. Plus de piste de segment 2 qui descend le long de la lame : les deux voies arrivent par le haut. Contour de la carte à modifier à la main par l'utilisateur.
+- **Capacités estimées en terre humide** (règle de trois sur la surface en série, à partir des 380 pF mesurés sur 2 × 63 mm² de peigne) : peigne ~410 pF, bandes ~540 pF. La séparation par face divise la capacité par voie par rapport au V2 deux faces (~1 nF), ce qui réduit le conflit avec la lecture HF décrit plus haut. Si c'est encore trop pour 4 MHz, raccourcir la zone (`ZONE_LEN`) ou baisser la fréquence.
+- **Limite connue** : les deux faces ne touchent pas la même terre. Un écart peigne/bandes peut venir de la face plutôt que de la géométrie ; à contrôler en retournant la sonde entre deux séries de mesures (facile avec plusieurs cartes).
+- Pendant la mesure d'une face, le firmware tient l'autre voie à l'état bas : elle fait écran derrière l'électrode mesurée.
+
+Sources : datasheet nRF54L15 v1.0 (`misc/`), chapitre PWM et §11.5.1 ; capacité du 1N4148W : [Diodes Inc. 1N4148W/BAV16W](https://www.digikey.cn/zh/resources/datasheets/diodes-inc/1n4148w-bav16w-datasheet) (2 pF), [Chongqing Pingwei 1N4148W, LCSC C432607](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/1912111437_Chongqing-Pingwei-Tech-1N4148W_C432607.pdf) (4 pF).
 
 ## 3. Problèmes non résolus — à trancher avant fabrication
 
