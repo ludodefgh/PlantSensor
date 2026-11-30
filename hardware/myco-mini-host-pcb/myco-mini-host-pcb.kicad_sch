@@ -8119,7 +8119,7 @@
 				)
 			)
 		)
-		(property "Footprint" "myco_host:SOIL_PROBE_2SEG"
+		(property "Footprint" "myco_host:SOIL_PROBE_AB_TEST"
 			(at 318.77 195.58 0)
 			(hide yes)
 			(show_name no)
