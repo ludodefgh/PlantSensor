@@ -461,6 +461,8 @@ Pour que les trois pistes du couloir ne se croisent pas, **les deux broches d'at
 
 Contraintes respectées : courtyard ≥ 0,5 mm entre composants et ≥ 1 mm du bord et du trou (règles `.kicad_dru`), pistes ≥ 0,5 mm du trou. DRC avec remplissage en mémoire : 0 violation, 0 connexion manquante, 0 écart schéma/PCB. **La zone GND F.Cu doit être remplie à nouveau dans KiCad (B)** : les nouvelles pistes traversent l'ancien remplissage enregistré.
 
+Ajouts du même jour : cadre sérigraphié « SOIL HF » autour du bloc (coin bas-gauche parallèle au biseau, 0,5 mm à l'intérieur), et les angles droits des pistes ajoutées pendant cette session (bloc HF, arrivées de la lame) chanfreinés à 45° par cohérence avec le reste de la carte — sans effet électrique à 4 MHz sur ces longueurs.
+
 Sources : datasheet nRF54L15 v1.0 (`misc/`), chapitre PWM et §11.5.1 ; capacité du 1N4148W : [Diodes Inc. 1N4148W/BAV16W](https://www.digikey.cn/zh/resources/datasheets/diodes-inc/1n4148w-bav16w-datasheet) (2 pF), [Chongqing Pingwei 1N4148W, LCSC C432607](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/1912111437_Chongqing-Pingwei-Tech-1N4148W_C432607.pdf) (4 pF).
 
 ## 3. Problèmes non résolus — à trancher avant fabrication
