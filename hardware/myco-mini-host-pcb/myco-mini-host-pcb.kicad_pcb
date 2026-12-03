@@ -2187,372 +2187,6 @@
 			)
 		)
 	)
-	(footprint "TestPoint:TestPoint_Pad_D1.0mm"
-		(layer "B.Cu")
-		(uuid "1f99a77f-1fbf-429e-853d-152a56e63340")
-		(at 64 71.5)
-		(descr "SMD pad as test Point, diameter 1.0mm")
-		(tags "test point SMD pad")
-		(property "Reference" "TP1"
-			(at 0 1.448 0)
-			(layer "B.SilkS")
-			(uuid "526f8c8d-a117-4c1f-9b26-dddd482048cb")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Value" "TestPoint"
-			(at 0 -1.55 0)
-			(layer "B.Fab")
-			(uuid "92e65486-3af4-4e69-8781-3d21fe198f9b")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "0f2f99e6-b3e8-4e0f-96a6-86d6b08b9503")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Description" "test point"
-			(at 0 0 0)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "daa5df5f-d0fc-4d1b-b8cb-aead473fa777")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Note" "Bare pad on B.Cu for scope probing of the soil-probe HF block (2-4 MHz node / detector output). Not assembled. See decision log 2.20"
-			(at 0 0 0)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "2701b29c-5831-46ba-9817-a7800d4891ca")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(path "/952eba8d-3d60-4100-8fc9-1bc62afa80ed")
-		(sheetname "/")
-		(sheetfile "myco-mini-host-pcb.kicad_sch")
-		(attr exclude_from_pos_files exclude_from_bom)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_circle
-			(center 0 0)
-			(end 0 -0.7)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(fill no)
-			(layer "B.SilkS")
-			(uuid "6142f24b-51fb-404e-a7b6-659fdcc7f5a7")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 1 0)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "B.CrtYd")
-			(uuid "7d2526ee-43e3-42ee-93ab-8445b0874c11")
-		)
-		(fp_text user "${REFERENCE}"
-			(at 0 1.45 0)
-			(layer "B.Fab")
-			(uuid "c54086f5-34fe-4c34-90b7-4c5c64b1622c")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(pad "1" smd circle
-			(at 0 0)
-			(size 1 1)
-			(layers "B.Cu" "B.Mask")
-			(net "/P1_07_SOIL_ADC1")
-			(pinfunction "1")
-			(pintype "passive")
-			(uuid "5b8ac6a9-0fb0-4adf-a5cc-782aa5413358")
-		)
-		(embedded_fonts no)
-	)
-	(footprint "TestPoint:TestPoint_Pad_D1.0mm"
-		(layer "B.Cu")
-		(uuid "d5295dbf-8524-4f42-a447-b861d058067d")
-		(at 58.6 72.4)
-		(descr "SMD pad as test Point, diameter 1.0mm")
-		(tags "test point SMD pad")
-		(property "Reference" "TP2"
-			(at 0 1.448 0)
-			(layer "B.SilkS")
-			(uuid "526f8c8d-a117-4c1f-9b26-dddd482048cb")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Value" "TestPoint"
-			(at 0 -1.55 0)
-			(layer "B.Fab")
-			(uuid "92e65486-3af4-4e69-8781-3d21fe198f9b")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "0f2f99e6-b3e8-4e0f-96a6-86d6b08b9503")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Description" "test point"
-			(at 0 0 0)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "daa5df5f-d0fc-4d1b-b8cb-aead473fa777")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Note" "Bare pad on B.Cu for scope probing of the soil-probe HF block (2-4 MHz node / detector output). Not assembled. See decision log 2.20"
-			(at 0 0 0)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "4d1b6047-52e0-4c0a-a9a8-570d3ce124df")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(path "/572bd1f4-b022-461b-8195-0ac9a918b4b4")
-		(sheetname "/")
-		(sheetfile "myco-mini-host-pcb.kicad_sch")
-		(attr exclude_from_pos_files exclude_from_bom)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_circle
-			(center 0 0)
-			(end 0 -0.7)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(fill no)
-			(layer "B.SilkS")
-			(uuid "6142f24b-51fb-404e-a7b6-659fdcc7f5a7")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 1 0)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "B.CrtYd")
-			(uuid "7d2526ee-43e3-42ee-93ab-8445b0874c11")
-		)
-		(fp_text user "${REFERENCE}"
-			(at 0 1.45 0)
-			(layer "B.Fab")
-			(uuid "c54086f5-34fe-4c34-90b7-4c5c64b1622c")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(pad "1" smd circle
-			(at 0 0)
-			(size 1 1)
-			(layers "B.Cu" "B.Mask")
-			(net "/P1_04_SOIL_ADC2")
-			(pinfunction "1")
-			(pintype "passive")
-			(uuid "5b8ac6a9-0fb0-4adf-a5cc-782aa5413358")
-		)
-		(embedded_fonts no)
-	)
-	(footprint "TestPoint:TestPoint_Pad_D1.0mm"
-		(layer "B.Cu")
-		(uuid "d279090b-1e70-4e85-84b0-1cd4877aee73")
-		(at 62.4 60.6)
-		(descr "SMD pad as test Point, diameter 1.0mm")
-		(tags "test point SMD pad")
-		(property "Reference" "TP3"
-			(at 0 1.448 0)
-			(layer "B.SilkS")
-			(uuid "526f8c8d-a117-4c1f-9b26-dddd482048cb")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Value" "TestPoint"
-			(at 0 -1.55 0)
-			(layer "B.Fab")
-			(uuid "92e65486-3af4-4e69-8781-3d21fe198f9b")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "0f2f99e6-b3e8-4e0f-96a6-86d6b08b9503")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Description" "test point"
-			(at 0 0 0)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "daa5df5f-d0fc-4d1b-b8cb-aead473fa777")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(property "Note" "Bare pad on B.Cu for scope probing of the soil-probe HF block (2-4 MHz node / detector output). Not assembled. See decision log 2.20"
-			(at 0 0 0)
-			(unlocked yes)
-			(layer "B.Fab")
-			(hide yes)
-			(uuid "73f96203-9552-433c-a7bb-9d7c46231aae")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(path "/6f96d3fe-b227-47a4-beb2-8c5f02905c2a")
-		(sheetname "/")
-		(sheetfile "myco-mini-host-pcb.kicad_sch")
-		(attr exclude_from_pos_files exclude_from_bom)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_circle
-			(center 0 0)
-			(end 0 -0.7)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(fill no)
-			(layer "B.SilkS")
-			(uuid "6142f24b-51fb-404e-a7b6-659fdcc7f5a7")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 1 0)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "B.CrtYd")
-			(uuid "7d2526ee-43e3-42ee-93ab-8445b0874c11")
-		)
-		(fp_text user "${REFERENCE}"
-			(at 0 1.45 0)
-			(layer "B.Fab")
-			(uuid "c54086f5-34fe-4c34-90b7-4c5c64b1622c")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(pad "1" smd circle
-			(at 0 0)
-			(size 1 1)
-			(layers "B.Cu" "B.Mask")
-			(net "/P1_06_SOIL_DET")
-			(pinfunction "1")
-			(pintype "passive")
-			(uuid "5b8ac6a9-0fb0-4adf-a5cc-782aa5413358")
-		)
-		(embedded_fonts no)
-	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "2c224115-64d7-426c-9dc3-a52e154f5b83")
@@ -9337,6 +8971,128 @@
 			)
 		)
 	)
+	(footprint "TestPoint:TestPoint_Pad_D1.0mm"
+		(layer "B.Cu")
+		(uuid "1f99a77f-1fbf-429e-853d-152a56e63340")
+		(at 64 71.5)
+		(descr "SMD pad as test Point, diameter 1.0mm")
+		(tags "test point SMD pad")
+		(property "Reference" "TP1"
+			(at 0 1.448 0)
+			(layer "B.SilkS")
+			(uuid "526f8c8d-a117-4c1f-9b26-dddd482048cb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 0 -1.55 0)
+			(layer "B.Fab")
+			(uuid "92e65486-3af4-4e69-8781-3d21fe198f9b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0f2f99e6-b3e8-4e0f-96a6-86d6b08b9503")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Description" "test point"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "daa5df5f-d0fc-4d1b-b8cb-aead473fa777")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Note" "Bare pad on B.Cu for scope probing of the soil-probe HF block (2-4 MHz node / detector output). Not assembled. See decision log 2.20"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "2701b29c-5831-46ba-9817-a7800d4891ca")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(path "/952eba8d-3d60-4100-8fc9-1bc62afa80ed")
+		(sheetname "/")
+		(sheetfile "myco-mini-host-pcb.kicad_sch")
+		(attr exclude_from_pos_files exclude_from_bom)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 0 -0.7)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.SilkS")
+			(uuid "6142f24b-51fb-404e-a7b6-659fdcc7f5a7")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 1 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "7d2526ee-43e3-42ee-93ab-8445b0874c11")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 1.45 0)
+			(layer "B.Fab")
+			(uuid "c54086f5-34fe-4c34-90b7-4c5c64b1622c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(pad "1" smd circle
+			(at 0 0)
+			(size 1 1)
+			(layers "B.Cu" "B.Mask")
+			(net "/P1_07_SOIL_ADC1")
+			(pinfunction "1")
+			(pintype "passive")
+			(uuid "5b8ac6a9-0fb0-4adf-a5cc-782aa5413358")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "myco_host:BAT-TH_CR2032-BS-6-1"
 		(layer "B.Cu")
 		(uuid "719c8ca6-17f9-4f12-8fe3-dd87e3e51867")
@@ -9743,6 +9499,250 @@
 			)
 		)
 	)
+	(footprint "TestPoint:TestPoint_Pad_D1.0mm"
+		(layer "B.Cu")
+		(uuid "d279090b-1e70-4e85-84b0-1cd4877aee73")
+		(at 62.4 60.6)
+		(descr "SMD pad as test Point, diameter 1.0mm")
+		(tags "test point SMD pad")
+		(property "Reference" "TP3"
+			(at 0 1.448 0)
+			(layer "B.SilkS")
+			(uuid "a7a7ce5f-51e3-44c4-90cd-82897f345fae")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 0 -1.55 0)
+			(layer "B.Fab")
+			(uuid "4dbdc94f-fe2b-4b99-8a71-588f9fc42270")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0f2f99e6-b3e8-4e0f-96a6-86d6b08b9503")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Description" "test point"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "daa5df5f-d0fc-4d1b-b8cb-aead473fa777")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Note" "Bare pad on B.Cu for scope probing of the soil-probe HF block (2-4 MHz node / detector output). Not assembled. See decision log 2.20"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "73f96203-9552-433c-a7bb-9d7c46231aae")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(path "/6f96d3fe-b227-47a4-beb2-8c5f02905c2a")
+		(sheetname "/")
+		(sheetfile "myco-mini-host-pcb.kicad_sch")
+		(attr exclude_from_pos_files exclude_from_bom)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 0 -0.7)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.SilkS")
+			(uuid "73cb41f5-23c1-4245-b242-1a79aacac3f4")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 1 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "c3c2a2c2-de09-4f20-b33f-9cea6eec5af6")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 1.45 0)
+			(layer "B.Fab")
+			(uuid "f4581208-0159-4d04-80a4-bb6b533ed6f9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(pad "1" smd circle
+			(at 0 0)
+			(size 1 1)
+			(layers "B.Cu" "B.Mask")
+			(net "/P1_06_SOIL_DET")
+			(pinfunction "1")
+			(pintype "passive")
+			(uuid "ee928a6a-9f87-4a0a-9382-d465833610a0")
+		)
+		(embedded_fonts no)
+	)
+	(footprint "TestPoint:TestPoint_Pad_D1.0mm"
+		(layer "B.Cu")
+		(uuid "d5295dbf-8524-4f42-a447-b861d058067d")
+		(at 58.6 72.4)
+		(descr "SMD pad as test Point, diameter 1.0mm")
+		(tags "test point SMD pad")
+		(property "Reference" "TP2"
+			(at 0 1.448 0)
+			(layer "B.SilkS")
+			(uuid "8563c1de-a20d-47c6-abfb-ffaf60794c5e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 0 -1.55 0)
+			(layer "B.Fab")
+			(uuid "7e5af7e1-1eec-438a-8138-8e53e075a84c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0f2f99e6-b3e8-4e0f-96a6-86d6b08b9503")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Description" "test point"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "daa5df5f-d0fc-4d1b-b8cb-aead473fa777")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Note" "Bare pad on B.Cu for scope probing of the soil-probe HF block (2-4 MHz node / detector output). Not assembled. See decision log 2.20"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "4d1b6047-52e0-4c0a-a9a8-570d3ce124df")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(path "/572bd1f4-b022-461b-8195-0ac9a918b4b4")
+		(sheetname "/")
+		(sheetfile "myco-mini-host-pcb.kicad_sch")
+		(attr exclude_from_pos_files exclude_from_bom)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 0 -0.7)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.SilkS")
+			(uuid "1317f2ff-920d-4c5a-880d-eee8d71c9033")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 1 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "24c42107-428a-4b8c-827e-0bd1414c64ff")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 1.45 0)
+			(layer "B.Fab")
+			(uuid "e86ee085-3c78-49fc-9950-9a8851ee80b9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(pad "1" smd circle
+			(at 0 0)
+			(size 1 1)
+			(layers "B.Cu" "B.Mask")
+			(net "/P1_04_SOIL_ADC2")
+			(pinfunction "1")
+			(pintype "passive")
+			(uuid "9dd440cc-45df-4b8a-bc86-b74439c67079")
+		)
+		(embedded_fonts no)
+	)
 	(gr_poly
 		(pts
 			(xy 53.3 67.8) (xy 63.4 67.8) (xy 63.4 68.35) (xy 64.8 68.35) (xy 64.8 72.45) (xy 63.05 72.45) (xy 63.05 74.2)
@@ -9881,6 +9881,28 @@
 		(layer "Edge.Cuts")
 		(uuid "8f418b82-1675-46a9-b87d-a0f46789715f")
 	)
+	(gr_text "MYCO HOST v1.1"
+		(at 96.7 70.4 0)
+		(layer "F.SilkS")
+		(uuid "ab9f505e-4cf3-4427-885f-3e8775da3fac")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "2026-12"
+		(at 96.7 71.7 0)
+		(layer "F.SilkS")
+		(uuid "e382ed54-986c-4802-bd31-1c215dc0df18")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
 	(gr_text "SOIL HF"
 		(at 65.75 71.2 90)
 		(layer "F.SilkS")
@@ -9999,6 +10021,17 @@
 			)
 		)
 	)
+	(gr_text "C23228"
+		(at 55 68.6 0)
+		(layer "User.2")
+		(uuid "616a8ff2-31c4-42c9-9c1b-d79a88f8180c")
+		(effects
+			(font
+				(size 0.6 0.6)
+				(thickness 0.1)
+			)
+		)
+	)
 	(gr_text "C78960"
 		(at 55.7 32.9 0)
 		(layer "User.2")
@@ -10014,6 +10047,39 @@
 		(at 56.223 22.301 0)
 		(layer "User.2")
 		(uuid "993f2dce-6cfc-466f-8005-09299190dc57")
+		(effects
+			(font
+				(size 0.6 0.6)
+				(thickness 0.1)
+			)
+		)
+	)
+	(gr_text "C81598"
+		(at 57 71 0)
+		(layer "User.2")
+		(uuid "6f58c943-70e0-4b61-b880-1fedf8017ee0")
+		(effects
+			(font
+				(size 0.6 0.6)
+				(thickness 0.1)
+			)
+		)
+	)
+	(gr_text "C1588"
+		(at 57.9 73.4 0)
+		(layer "User.2")
+		(uuid "7f021423-6884-4cb3-922d-9509b3381270")
+		(effects
+			(font
+				(size 0.6 0.6)
+				(thickness 0.1)
+			)
+		)
+	)
+	(gr_text "C23228"
+		(at 58.6 68.6 0)
+		(layer "User.2")
+		(uuid "9f36a0e7-d9cf-44b1-9d9f-5315663f3083")
 		(effects
 			(font
 				(size 0.6 0.6)
@@ -10069,6 +10135,28 @@
 		(at 61.25 31.9 0)
 		(layer "User.2")
 		(uuid "5fb0415f-91f6-4ad7-9298-ab1dfa12723f")
+		(effects
+			(font
+				(size 0.6 0.6)
+				(thickness 0.1)
+			)
+		)
+	)
+	(gr_text "C22935"
+		(at 61.36 73.4 0)
+		(layer "User.2")
+		(uuid "6bf9ea93-c1e7-4784-9a7b-8cd5871209b7")
+		(effects
+			(font
+				(size 0.6 0.6)
+				(thickness 0.1)
+			)
+		)
+	)
+	(gr_text "C81598"
+		(at 62.22 71 0)
+		(layer "User.2")
+		(uuid "14199349-2aee-4717-9bdb-c4d81385bbbc")
 		(effects
 			(font
 				(size 0.6 0.6)
@@ -10179,94 +10267,6 @@
 		(at 60.175 45.73 90)
 		(layer "User.2")
 		(uuid "fb6046e5-fcde-4f3f-916a-5439f3b0f7df")
-		(effects
-			(font
-				(size 0.6 0.6)
-				(thickness 0.1)
-			)
-		)
-	)
-	(gr_text "MYCO HOST v1.1"
-		(at 96.7 70.4)
-		(layer "F.SilkS")
-		(uuid "ab9f505e-4cf3-4427-885f-3e8775da3fac")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(gr_text "2026-12"
-		(at 96.7 71.7)
-		(layer "F.SilkS")
-		(uuid "e382ed54-986c-4802-bd31-1c215dc0df18")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(gr_text "C23228"
-		(at 55 68.6)
-		(layer "User.2")
-		(uuid "616a8ff2-31c4-42c9-9c1b-d79a88f8180c")
-		(effects
-			(font
-				(size 0.6 0.6)
-				(thickness 0.1)
-			)
-		)
-	)
-	(gr_text "C23228"
-		(at 58.6 68.6)
-		(layer "User.2")
-		(uuid "9f36a0e7-d9cf-44b1-9d9f-5315663f3083")
-		(effects
-			(font
-				(size 0.6 0.6)
-				(thickness 0.1)
-			)
-		)
-	)
-	(gr_text "C81598"
-		(at 57 71)
-		(layer "User.2")
-		(uuid "6f58c943-70e0-4b61-b880-1fedf8017ee0")
-		(effects
-			(font
-				(size 0.6 0.6)
-				(thickness 0.1)
-			)
-		)
-	)
-	(gr_text "C81598"
-		(at 62.22 71)
-		(layer "User.2")
-		(uuid "14199349-2aee-4717-9bdb-c4d81385bbbc")
-		(effects
-			(font
-				(size 0.6 0.6)
-				(thickness 0.1)
-			)
-		)
-	)
-	(gr_text "C1588"
-		(at 57.9 73.4)
-		(layer "User.2")
-		(uuid "7f021423-6884-4cb3-922d-9509b3381270")
-		(effects
-			(font
-				(size 0.6 0.6)
-				(thickness 0.1)
-			)
-		)
-	)
-	(gr_text "C22935"
-		(at 61.36 73.4)
-		(layer "User.2")
-		(uuid "6bf9ea93-c1e7-4784-9a7b-8cd5871209b7")
 		(effects
 			(font
 				(size 0.6 0.6)
@@ -10438,30 +10438,6 @@
 				(thickness 0.1)
 			)
 		)
-	)
-	(segment
-		(start 62.625 71.5)
-		(end 63.5 71.5)
-		(width 0.2)
-		(layer "B.Cu")
-		(net "/P1_07_SOIL_ADC1")
-		(uuid "eb08cb50-4d35-49dd-a69b-28b0b2dbb6d3")
-	)
-	(segment
-		(start 59.1 72.4)
-		(end 60.8838 72.4)
-		(width 0.2)
-		(layer "B.Cu")
-		(net "/P1_04_SOIL_ADC2")
-		(uuid "a05d1261-3d0f-4e5f-8ce9-52f8818ddc65")
-	)
-	(segment
-		(start 62.4 59.08)
-		(end 62.4 60.1)
-		(width 0.2)
-		(layer "B.Cu")
-		(net "/P1_06_SOIL_DET")
-		(uuid "92a27906-966d-4b9b-a57a-c353c23dbca4")
 	)
 	(segment
 		(start 65.05 48.92)
@@ -10638,6 +10614,14 @@
 		(layer "B.Cu")
 		(net "/P1_04_SOIL_ADC2")
 		(uuid "901e063a-0b43-4cbf-b2b8-2299fe72b7c3")
+	)
+	(segment
+		(start 59.1 72.4)
+		(end 60.8838 72.4)
+		(width 0.2)
+		(layer "B.Cu")
+		(net "/P1_04_SOIL_ADC2")
+		(uuid "a05d1261-3d0f-4e5f-8ce9-52f8818ddc65")
 	)
 	(segment
 		(start 65.15 81.95)
@@ -12562,6 +12546,14 @@
 		(uuid "43fec033-8593-4596-9c84-2464845ecbdd")
 	)
 	(segment
+		(start 62.4 59.08)
+		(end 62.4 60.1)
+		(width 0.2)
+		(layer "B.Cu")
+		(net "/P1_06_SOIL_DET")
+		(uuid "92a27906-966d-4b9b-a57a-c353c23dbca4")
+	)
+	(segment
 		(start 65.05 59.08)
 		(end 62.4 59.08)
 		(width 0.2)
@@ -12672,6 +12664,14 @@
 		(layer "B.Cu")
 		(net "/P1_07_SOIL_ADC1")
 		(uuid "96a19aa3-8e28-4915-b75b-08c5bafef10a")
+	)
+	(segment
+		(start 62.625 71.5)
+		(end 63.5 71.5)
+		(width 0.2)
+		(layer "B.Cu")
+		(net "/P1_07_SOIL_ADC1")
+		(uuid "eb08cb50-4d35-49dd-a69b-28b0b2dbb6d3")
 	)
 	(segment
 		(start 67.05 66.16)
@@ -13407,36 +13407,6 @@
 				(xy 75.800852 64.00415) (xy 75.800283 63.995768) (xy 75.8 63.987387) (xy 75.8 61.891829) (xy 75.805023 61.856893)
 				(xy 75.809427 61.841895) (xy 75.847172 61.783144) (xy 75.848541 61.781957) (xy 75.90342 61.754477)
 				(xy 75.910979 61.752833) (xy 75.937332 61.75) (xy 77.006685 61.75)
-			)
-		)
-	)
-	(zone
-		(layers "F.Cu" "B.Cu")
-		(uuid "0cf32102-e835-44cd-8b51-dcaa149cf6f3")
-		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.3)
-		(keepout
-			(tracks allowed)
-			(vias allowed)
-			(pads allowed)
-			(copperpour not_allowed)
-			(footprints allowed)
-		)
-		(placement
-			(enabled no)
-			(sheetname "/")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
-		)
-		(polygon
-			(pts
-				(xy 68 89.2) (xy 68 160) (xy 89.2 160) (xy 89.2 89.2)
 			)
 		)
 	)
@@ -16304,6 +16274,36 @@
 		)
 	)
 	(zone
+		(layers "F.Cu" "B.Cu")
+		(uuid "0cf32102-e835-44cd-8b51-dcaa149cf6f3")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.3)
+		(keepout
+			(tracks allowed)
+			(vias allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "/")
+		)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy 68 89.2) (xy 68 160) (xy 89.2 160) (xy 89.2 89.2)
+			)
+		)
+	)
+	(zone
 		(net "/P2_01_DIP1")
 		(layer "B.Cu")
 		(hatch none 0.1)
@@ -16441,21 +16441,38 @@
 				(xy 69.8505 80.417616) (xy 69.850501 80.417565) (xy 69.850501 80.297276) (xy 69.850501 80.297273)
 				(xy 69.823207 80.195413) (xy 69.779905 80.120412) (xy 69.77048 80.104087) (xy 69.695913 80.02952)
 				(xy 69.69591 80.029518) (xy 63.083012 73.416619) (xy 63.059332 73.385758) (xy 63.045461 73.361732)
-				(xy 63.0255 73.287234) (xy 63.0255 70.746285) (xy 63.025514 70.744211) (xy 63.025548 70.741851)
-				(xy 63.025595 70.739753) (xy 63.025748 70.734577) (xy 63.031361 70.543716) (xy 63.044531 70.095938)
-				(xy 80.4595 70.095938) (xy 80.4595 70.095941) (xy 80.4595 70.095943) (xy 80.4595 70.254057) (xy 80.500423 70.406784)
-				(xy 80.57948 70.543716) (xy 80.691284 70.65552) (xy 80.828216 70.734577) (xy 80.980943 70.7755)
-				(xy 81.139057 70.7755) (xy 81.291784 70.734577) (xy 81.428716 70.65552) (xy 81.54052 70.543716)
-				(xy 81.619577 70.406784) (xy 81.6605 70.254057) (xy 81.6605 70.095943) (xy 81.619577 69.943216)
-				(xy 81.54052 69.806284) (xy 81.518012 69.783776) (xy 81.494332 69.752915) (xy 81.480461 69.728889)
-				(xy 81.4605 69.654391) (xy 81.4605 68.737225) (xy 81.465576 68.698666) (xy 81.470934 68.678667)
-				(xy 81.472756 68.671868) (xy 81.511317 68.605074) (xy 81.511317 68.605073) (xy 87.449953 62.666436)
-				(xy 87.44996 62.666432) (xy 87.470912 62.64548) (xy 87.470913 62.64548) (xy 87.54548 62.570913)
-				(xy 87.558115 62.549027) (xy 87.56893 62.53284) (xy 87.580725 62.517467) (xy 87.593565 62.502825)
-				(xy 89.188565 60.907825) (xy 89.21942 60.88415) (xy 89.228222 60.879069) (xy 89.302722 60.859114)
-				(xy 89.37722 60.879082) (xy 89.431754 60.933624) (xy 89.45171 61.008114) (xy 89.45171 61.009284)
-				(xy 89.43547 61.076928) (xy 89.383788 61.17836) (xy 89.382993 61.180484) (xy 89.382193 61.183271)
-				(xy 89.35999 61.251605) (xy 89.348665 61.277684) (xy 89.343085 61.28777) (xy 88.920539 62.5607)
+				(xy 63.0255 73.287234) (xy 63.0255 72.069116) (xy 63.030576 72.030556) (xy 63.034721 72.015085)
+				(xy 63.073283 71.948289) (xy 63.140075 71.909723) (xy 63.155556 71.905576) (xy 63.194116 71.9005)
+				(xy 63.205594 71.9005) (xy 63.244156 71.905577) (xy 63.263657 71.910802) (xy 63.32695 71.945975)
+				(xy 63.336587 71.955001) (xy 63.358618 71.980966) (xy 63.378211 72.010289) (xy 63.489711 72.121789)
+				(xy 63.620821 72.209394) (xy 63.766503 72.269737) (xy 63.921158 72.3005) (xy 64.078842 72.3005)
+				(xy 64.233497 72.269737) (xy 64.379179 72.209394) (xy 64.510289 72.121789) (xy 64.621789 72.010289)
+				(xy 64.709394 71.879179) (xy 64.769737 71.733497) (xy 64.8005 71.578842) (xy 64.8005 71.421158)
+				(xy 64.769737 71.266503) (xy 64.709394 71.120821) (xy 64.621789 70.989711) (xy 64.510289 70.878211)
+				(xy 64.381367 70.792068) (xy 64.37947 70.790751) (xy 64.37917 70.790601) (xy 64.379167 70.7906)
+				(xy 64.233502 70.730264) (xy 64.233496 70.730262) (xy 64.233492 70.730261) (xy 64.233482 70.730259)
+				(xy 64.078842 70.6995) (xy 63.921158 70.6995) (xy 63.766516 70.730259) (xy 63.766506 70.730261)
+				(xy 63.766502 70.730262) (xy 63.766496 70.730264) (xy 63.62083 70.7906) (xy 63.620822 70.790604)
+				(xy 63.48971 70.878211) (xy 63.489705 70.878215) (xy 63.378215 70.989705) (xy 63.378209 70.989712)
+				(xy 63.378205 70.989717) (xy 63.359994 71.016973) (xy 63.334343 71.046221) (xy 63.319167 71.059529)
+				(xy 63.254771 71.092607) (xy 63.246989 71.094422) (xy 63.24191 71.095606) (xy 63.20807 71.0995)
+				(xy 63.194116 71.0995) (xy 63.155549 71.094422) (xy 63.145627 71.091763) (xy 63.140076 71.090276)
+				(xy 63.073283 71.051709) (xy 63.034721 70.984914) (xy 63.030576 70.969443) (xy 63.0255 70.930883)
+				(xy 63.0255 70.746285) (xy 63.025514 70.744211) (xy 63.025548 70.741851) (xy 63.025595 70.739753)
+				(xy 63.025748 70.734577) (xy 63.031361 70.543716) (xy 63.044531 70.095938) (xy 80.4595 70.095938)
+				(xy 80.4595 70.095941) (xy 80.4595 70.095943) (xy 80.4595 70.254057) (xy 80.500423 70.406784) (xy 80.57948 70.543716)
+				(xy 80.691284 70.65552) (xy 80.828216 70.734577) (xy 80.980943 70.7755) (xy 81.139057 70.7755) (xy 81.291784 70.734577)
+				(xy 81.428716 70.65552) (xy 81.54052 70.543716) (xy 81.619577 70.406784) (xy 81.6605 70.254057)
+				(xy 81.6605 70.095943) (xy 81.619577 69.943216) (xy 81.54052 69.806284) (xy 81.518012 69.783776)
+				(xy 81.494332 69.752915) (xy 81.480461 69.728889) (xy 81.4605 69.654391) (xy 81.4605 68.737225)
+				(xy 81.465576 68.698666) (xy 81.470934 68.678667) (xy 81.472756 68.671868) (xy 81.511317 68.605074)
+				(xy 81.511317 68.605073) (xy 87.449953 62.666436) (xy 87.44996 62.666432) (xy 87.470912 62.64548)
+				(xy 87.470913 62.64548) (xy 87.54548 62.570913) (xy 87.558115 62.549027) (xy 87.56893 62.53284)
+				(xy 87.580725 62.517467) (xy 87.593565 62.502825) (xy 89.188565 60.907825) (xy 89.21942 60.88415)
+				(xy 89.228222 60.879069) (xy 89.302722 60.859114) (xy 89.37722 60.879082) (xy 89.431754 60.933624)
+				(xy 89.45171 61.008114) (xy 89.45171 61.009284) (xy 89.43547 61.076928) (xy 89.38379 61.178355)
+				(xy 89.383788 61.178359) (xy 89.363291 61.241447) (xy 89.363284 61.241467) (xy 89.359981 61.251628)
+				(xy 89.348667 61.277679) (xy 89.343086 61.287768) (xy 89.343081 61.28778) (xy 88.920539 62.5607)
 				(xy 88.884486 62.619117) (xy 83.279525 68.22408) (xy 83.279526 68.224081) (xy 83.279519 68.224087)
 				(xy 83.279514 68.224093) (xy 83.215497 68.334974) (xy 83.215896 68.336461) (xy 83.21082 68.375022)
 				(xy 83.1995 68.41727) (xy 83.1995 69.644929) (xy 83.194422 69.683497) (xy 83.187241 69.710294) (xy 83.148678 69.777085)
