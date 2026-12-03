@@ -6,11 +6,134 @@
 	(paper "A2")
 	(title_block
 		(title "Myco Mini - Host PCB (validation proto)")
-		(date "2026-08-06")
-		(rev "v0.1-draft")
+		(date "2026-12-02")
+		(rev "v1.1")
 		(comment 1 "Recoit le breakout an54lq-15-breakout - voir docs/host-pcb-design-brief.md")
 	)
 	(lib_symbols
+		(symbol "Connector:TestPoint"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.762)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "TP"
+				(at 0 6.858 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TestPoint"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "test point"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "test point tp"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Pin* Test*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TestPoint_0_1"
+				(circle
+					(center 0 3.302)
+					(radius 0.762)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "TestPoint_1_1"
+				(pin passive line
+					(at 0 0 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector_Generic:Conn_01x17"
 			(pin_names
 				(offset 1.016)
@@ -4144,6 +4267,333 @@
 			(embedded_fonts no)
 		)
 	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 391.16 209.55 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "952eba8d-3d60-4100-8fc9-1bc62afa80ed")
+		(property "Reference" "TP1"
+			(at 389.89 205.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 391.16 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
+			(at 396.24 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 396.24 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 391.16 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Bare pad on B.Cu for scope probing of the soil-probe HF block (2-4 MHz node / detector output). Not assembled. See decision log 2.20"
+			(at 391.16 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "39291c83-f3b4-46b4-b0bc-34bb055de609")
+		)
+		(instances
+			(project "myco-mini-host-pcb"
+				(path "/b1969cb4-f84b-4d7e-8508-ab863aa656b2"
+					(reference "TP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 391.16 209.55) (xy 393.7 209.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "69dfac4a-d973-4f73-b8ed-8c388e781b64")
+	)
+	(label "P1_07_SOIL_ADC1"
+		(at 393.7 209.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0bea95c9-ef6d-49bf-9897-842fee33fafd")
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 408.94 209.55 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "572bd1f4-b022-461b-8195-0ac9a918b4b4")
+		(property "Reference" "TP2"
+			(at 407.67 205.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 408.94 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
+			(at 414.02 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 414.02 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 408.94 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Bare pad on B.Cu for scope probing of the soil-probe HF block (2-4 MHz node / detector output). Not assembled. See decision log 2.20"
+			(at 408.94 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6cde98ef-d5c8-43f8-b50d-b9d075e809b3")
+		)
+		(instances
+			(project "myco-mini-host-pcb"
+				(path "/b1969cb4-f84b-4d7e-8508-ab863aa656b2"
+					(reference "TP2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 408.94 209.55) (xy 411.48 209.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a548a21c-1b95-4ba9-acf4-e7e1ae0a7d8f")
+	)
+	(label "P1_04_SOIL_ADC2"
+		(at 411.48 209.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "47b8341f-93cd-4200-bbf0-9c391ad450a4")
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 431.8 209.55 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "6f96d3fe-b227-47a4-beb2-8c5f02905c2a")
+		(property "Reference" "TP3"
+			(at 430.53 205.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 431.8 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
+			(at 436.88 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 436.88 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 431.8 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Bare pad on B.Cu for scope probing of the soil-probe HF block (2-4 MHz node / detector output). Not assembled. See decision log 2.20"
+			(at 431.8 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f285eba5-96a5-4161-9ea1-e7acbf94d7e1")
+		)
+		(instances
+			(project "myco-mini-host-pcb"
+				(path "/b1969cb4-f84b-4d7e-8508-ab863aa656b2"
+					(reference "TP3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 431.8 209.55) (xy 434.34 209.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6669a609-2891-42e9-bfc7-10b36e22c070")
+	)
+	(label "P1_06_SOIL_DET"
+		(at 434.34 209.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "67d49415-6a85-4cdd-b76f-3cec81c1984c")
+	)
 	(wire
 		(pts
 			(xy 60.96 152.4) (xy 43.18 152.4)
@@ -4245,7 +4695,7 @@
 				)
 			)
 		)
-		(property "Value" "470"
+		(property "Value" "680"
 			(at 407.67 177.038 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4286,7 +4736,7 @@
 				)
 			)
 		)
-		(property "Note" "HF drive series resistor, segment 1: square wave (few MHz) from the GPIO into the probe node. Starting value (simulated: 470R at 4 MHz spans the comb range 30-380 pF; drop the PWM to 1-2 MHz for the wet end of the larger V2 probe), tune on the bench. Use extra drive on the GPIO. GPIO left high-Z during the slow RC reading. See decision log 2.20"
+		(property "Note" "HF drive series resistor, segment 1: 2-4 MHz square wave from the GPIO (PWM20, high drive H0H1 - port P1 has no extra drive) into the probe node. 680R keeps the peak current at ~4.2 mA, inside the high-drive spec (simulated with ~100R pin resistance, decision log 2.20). GPIO left high-Z during the slow RC reading."
 			(at 407.67 180.34 0)
 			(hide yes)
 			(show_name no)
@@ -4497,7 +4947,7 @@
 				)
 			)
 		)
-		(property "Value" "470"
+		(property "Value" "680"
 			(at 407.67 194.818 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4538,7 +4988,7 @@
 				)
 			)
 		)
-		(property "Note" "HF drive series resistor, segment 2: square wave (few MHz) from the GPIO into the probe node. Starting value (simulated: 470R at 4 MHz spans the comb range 30-380 pF; drop the PWM to 1-2 MHz for the wet end of the larger V2 probe), tune on the bench. Use extra drive on the GPIO. GPIO left high-Z during the slow RC reading. See decision log 2.20"
+		(property "Note" "HF drive series resistor, segment 2: 2-4 MHz square wave from the GPIO (PWM20, high drive H0H1 - port P1 has no extra drive) into the probe node. 680R keeps the peak current at ~4.2 mA, inside the high-drive spec (simulated with ~100R pin resistance, decision log 2.20). GPIO left high-Z during the slow RC reading."
 			(at 407.67 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -8109,7 +8559,7 @@
 				)
 			)
 		)
-		(property "Value" "SOIL_PROBE_2SEG"
+		(property "Value" "SOIL_PROBE_AB_TEST"
 			(at 318.77 178.816 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8150,7 +8600,7 @@
 				)
 			)
 		)
-		(property "Note" "PCB copper only - straight interdigitated comb, see decision log"
+		(property "Note" "PCB copper only - A/B comparison probe: comb on F.Cu (pads 1/2), wide strips on B.Cu (pads 3/4), see decision log 2.20"
 			(at 318.77 195.58 0)
 			(hide yes)
 			(show_name no)
@@ -8161,7 +8611,7 @@
 				)
 			)
 		)
-		(property "NOTE" "PCB copper only, no purchased part. 2 interdigitated comb segments stacked for depth-differentiated moisture reading. See docs/host-pcb-design-brief.md sec.5 and decision log."
+		(property "NOTE" "PCB copper only, no purchased part. One sensing zone per face over the full probe height: interdigitated comb (F.Cu) vs wide strips (B.Cu). Pin names SEG1/SEG2 are historical: SEG1 = comb, SEG2 = strips. See docs/pcb-design-decisions.md 2.20."
 			(at 318.77 210.82 0)
 			(hide yes)
 			(show_name no)
