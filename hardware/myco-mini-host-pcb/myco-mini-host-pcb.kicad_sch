@@ -4154,7 +4154,7 @@
 		)
 		(uuid "663f8f1c-443f-47a7-91e0-0543f9822e58")
 	)
-	(label "P1_02_HF1"
+	(label "P1_02_HF2"
 		(at 43.18 152.4 0)
 		(effects
 			(font
@@ -4174,7 +4174,7 @@
 		)
 		(uuid "0433a021-0940-499d-8ab7-37344bc2a7e2")
 	)
-	(label "P1_05_HF2"
+	(label "P1_05_HF1"
 		(at 43.18 160.02 0)
 		(effects
 			(font
@@ -4204,7 +4204,7 @@
 		)
 		(uuid "676cd7b0-9a38-42c3-8f1b-345a7a983f0a")
 	)
-	(label "P1_02_HF1"
+	(label "P1_05_HF1"
 		(at 388.62 180.34 0)
 		(effects
 			(font
@@ -4456,7 +4456,7 @@
 		)
 		(uuid "5710ec22-8047-4182-9b92-2533084b0bad")
 	)
-	(label "P1_05_HF2"
+	(label "P1_02_HF2"
 		(at 388.62 198.12 0)
 		(effects
 			(font
