@@ -118,8 +118,8 @@ Zone = cadre sérigraphié correspondant.
 |---|---|---|---|---|---|---|
 | D1 | C2843868 | XL-5050RGBC (RGB, anode commune) | SMD 5050-6P | LED d'état | 96.9, 63.2 | **pin 1 = coin bas-droit** (cf. descr footprint) |
 | R7 | C22962 | 220 Ω 1% | 0603 | Série canal **rouge** | 96.9, 57.8 | — |
-| R8 | C23138 | 330 Ω 1% | 0603 | Série canal **vert** | 94.9, 57.7 | — |
-| R9 | C23138 | 330 Ω 1% | 0603 | Série canal **bleu** | 99.1, 57.8 | — |
+| R8 | C105881 | 330 Ω 1% | 0603 | Série canal **vert** | 94.9, 57.7 | — |
+| R9 | C105881 | 330 Ω 1% | 0603 | Série canal **bleu** | 99.1, 57.8 | — |
 
 #### Zone RESET (droite-haut)
 | Réf | LCSC | Valeur / Part | Boîtier | Fonction | Pos (x,y) | Orientation |

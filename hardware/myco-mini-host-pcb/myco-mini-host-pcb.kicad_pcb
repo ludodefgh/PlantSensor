@@ -10384,7 +10384,7 @@
 			)
 		)
 	)
-	(gr_text "C23138"
+	(gr_text "C105881"
 		(at 94.9 57.675 90)
 		(layer "User.2")
 		(uuid "616d7da3-985d-45a2-b99a-f321bd4cef7e")
@@ -10428,7 +10428,7 @@
 			)
 		)
 	)
-	(gr_text "C23138"
+	(gr_text "C105881"
 		(at 99.075 57.8 90)
 		(layer "User.2")
 		(uuid "24df65c7-91d5-4ff6-827f-9526d9eb8d92")
