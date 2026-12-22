@@ -116,7 +116,7 @@ Zone = cadre sérigraphié correspondant.
 #### Zone RGB LED (droite)
 | Réf | LCSC | Valeur / Part | Boîtier | Fonction | Pos (x,y) | Orientation |
 |---|---|---|---|---|---|---|
-| D1 | C2843868 | XL-5050RGBC (RGB, anode commune) | SMD 5050-6P | LED d'état | 96.9, 63.2 | **pin 1 = coin bas-droit** (cf. descr footprint) |
+| D1 | C2843868 | XL-5050RGBC (RGB, anode commune) | SMD 5050-6P | LED d'état | 96.9, 63.2 | **pin 1 = coin haut-droit** (empreinte tournée de 90°) |
 | R7 | C22962 | 220 Ω 1% | 0603 | Série canal **rouge** | 96.9, 57.8 | — |
 | R8 | C105881 | 330 Ω 1% | 0603 | Série canal **vert** | 94.9, 57.7 | — |
 | R9 | C105881 | 330 Ω 1% | 0603 | Série canal **bleu** | 99.1, 57.8 | — |
@@ -171,7 +171,8 @@ Zone = cadre sérigraphié correspondant.
 - **Pads thermiques `U2` / `U3`** : très peu de pâte au centre, sinon la pièce flotte ou fait un pont
   invisible sous le boîtier.
 - **`D1`** : LED RGB **anode commune** ; marge de Vf serrée sur les canaux vert/bleu à 3.3 V
-  (cf. journal §2.10). Broche 1 = coin bas-droit (voir `descr` du footprint `LED_SMD5050-6P`).
+  (cf. journal §2.10). Broche 1 = coin **haut-droit** sur la carte : le `descr` du footprint
+  `LED_SMD5050-6P` dit « bottom-right », mais pour l'empreinte non tournée ; `D1` est posée à 90°.
 - **`D2` / `D3` (v1.1)** : montées **tête-bêche**, les deux cathodes (barre) se font face au milieu du bloc SOIL HF. Vérifier la barre de chaque diode contre la sérigraphie avant le reflow.
 - **Ordre B puis C** : poser `J1`/`J2` avant `BT1` — une fois le support pile au dos, la carte ne
   repose plus à plat.
